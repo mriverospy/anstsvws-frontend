@@ -1,0 +1,318 @@
+<p-dialog [visible]="visible" (visibleChange)="!$event && cerrar()" [modal]="true" [draggable]="false"
+    [style]="{ width: '72rem' }" [breakpoints]="{ '1199px': '90vw', '767px': '100vw' }" appendTo="body"
+    [contentStyle]="{ 'max-height': '78vh', overflow: 'auto' }" styleClass="psf-detalle">
+
+    <ng-template pTemplate="header">
+        <div class="flex align-items-center gap-2 flex-wrap">
+            <i class="pi pi-id-card text-primary text-xl"></i>
+            <span class="font-bold text-xl">Registro del evaluado</span>
+            <p-tag *ngIf="resultado" [value]="resultado.resultadoFinal | psfEtiqueta:'resultado'"
+                [severity]="resultado.resultadoFinal | psfSeveridad:'resultado'" [rounded]="true"></p-tag>
+        </div>
+    </ng-template>
+
+    <!-- Cargando -->
+    <div *ngIf="cargando" class="grid mt-2">
+        <div class="col-12 md:col-3"><p-skeleton height="12rem"></p-skeleton></div>
+        <div class="col-12 md:col-9">
+            <p-skeleton height="1.5rem" styleClass="mb-3" width="60%"></p-skeleton>
+            <p-skeleton height="1rem" styleClass="mb-2"></p-skeleton>
+            <p-skeleton height="1rem" styleClass="mb-2" width="80%"></p-skeleton>
+            <p-skeleton height="1rem" width="70%"></p-skeleton>
+        </div>
+    </div>
+
+    <p-message *ngIf="error" severity="error" [text]="error" styleClass="w-full mt-2"></p-message>
+
+    <div *ngIf="resultado as r" class="psf-detalle__contenido">
+
+        <!-- ================= Evaluado ================= -->
+        <section class="psf-seccion">
+            <div class="psf-evaluado">
+                <div class="psf-evaluado__foto">
+                    <img *ngIf="imagenes['FOTOGRAFIA_EVALUADO'] as foto; else sinFoto" [src]="foto"
+                        alt="Fotografía del evaluado">
+                    <ng-template #sinFoto>
+                        <div class="psf-evaluado__foto-vacia">
+                            <i class="pi pi-user"></i>
+                            <small *ngIf="adjunto('FOTOGRAFIA_EVALUADO') && !puedeDescargar">Sin permiso para ver</small>
+                            <small *ngIf="!adjunto('FOTOGRAFIA_EVALUADO')">Sin fotografía</small>
+                        </div>
+                    </ng-template>
+                </div>
+
+                <div class="psf-evaluado__datos">
+                    <h3 class="mt-0 mb-1">{{ r.evaluadoNombreCompleto }}</h3>
+                    <div class="text-600 mb-3">
+                        {{ r.evaluadoTipoDocumento || 'CI' }} {{ r.evaluadoNroDocumento }}
+                    </div>
+                    <div class="grid">
+                        <div class="col-6 md:col-4 psf-campo">
+                            <label>Sexo</label><span>{{ r.evaluadoSexo | psfEtiqueta:'sexo' }}</span>
+                        </div>
+                        <div class="col-6 md:col-4 psf-campo">
+                            <label>Fecha de nacimiento</label>
+                            <span>{{ (r.evaluadoFechaNacimiento | date:'dd/MM/yyyy') | psfVacio }}</span>
+                        </div>
+                        <div class="col-6 md:col-4 psf-campo">
+                            <label>Nacionalidad</label><span>{{ r.evaluadoNacionalidad | psfVacio }}</span>
+                        </div>
+                        <div class="col-6 md:col-4 psf-campo">
+                            <label>Departamento (domicilio)</label>
+                            <span>{{ (r.nombreDepartamento || r.codigoDepartamento) | psfVacio }}</span>
+                            <small class="text-600" *ngIf="r.nombreDepartamento">Cód. {{ r.codigoDepartamento }}</small>
+                        </div>
+                        <div class="col-6 md:col-4 psf-campo">
+                            <label>Distrito (domicilio)</label>
+                            <span>{{ (r.nombreDistrito || r.codigoDistrito) | psfVacio }}</span>
+                            <small class="text-600" *ngIf="r.nombreDistrito">Cód. {{ r.codigoDistrito }}</small>
+                        </div>
+                        <div class="col-6 md:col-4 psf-campo">
+                            <label>Firma del evaluado</label>
+                            <img *ngIf="imagenes['FIRMA_EVALUADO'] as firma; else sinFirmaEvaluado" [src]="firma"
+                                class="psf-firma" alt="Firma del evaluado">
+                            <ng-template #sinFirmaEvaluado>
+                                <span>{{ adjunto('FIRMA_EVALUADO') ? 'Recibida' : '—' }}</span>
+                            </ng-template>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- ================= Resultado ================= -->
+        <section class="psf-seccion">
+            <h4 class="psf-seccion__titulo"><i class="pi pi-check-square"></i> Resultado de la evaluación</h4>
+            <div class="grid">
+                <div class="col-12 md:col-4 psf-campo">
+                    <label>Resultado final</label>
+                    <span>
+                        <p-tag [value]="r.resultadoDescripcion || (r.resultadoFinal | psfEtiqueta:'resultado')"
+                            [severity]="r.resultadoFinal | psfSeveridad:'resultado'"></p-tag>
+                    </span>
+                </div>
+                <div class="col-6 md:col-4 psf-campo">
+                    <label>Categoría de licencia</label><span>{{ r.codigoCategoriaLicencia | psfVacio }}</span>
+                </div>
+                <div class="col-6 md:col-4 psf-campo">
+                    <label>Fecha y hora del examen</label>
+                    <span>{{ r.fechaHoraExamen | date:'dd/MM/yyyy HH:mm' }}</span>
+                </div>
+                <div class="col-12 md:col-6 psf-campo">
+                    <label>Restricciones</label><span class="white-space-normal">{{ r.restricciones | psfVacio }}</span>
+                </div>
+                <div class="col-12 md:col-6 psf-campo">
+                    <label>Observaciones</label><span class="white-space-normal">{{ r.observaciones | psfVacio }}</span>
+                </div>
+            </div>
+        </section>
+
+        <!-- ================= Tests ================= -->
+        <section class="psf-seccion">
+            <h4 class="psf-seccion__titulo">
+                <i class="pi pi-sliders-h"></i> Tests aplicados
+                <small class="ml-auto text-600 font-normal text-sm">
+                    {{ resumenTests.informados }} de {{ resumenTests.total }} informados
+                </small>
+            </h4>
+
+            <div class="psf-tests">
+                <div class="psf-test" *ngFor="let t of tests" [class.psf-test--sin-dato]="t.estado === 'sin-dato'">
+                    <i class="psf-test__icono" [ngClass]="t.icono"></i>
+                    <div class="psf-test__cuerpo">
+                        <span class="psf-test__nombre">
+                            {{ t.label }}
+                            <i class="pi pi-asterisk psf-test__requerido" *ngIf="t.obligatorio"
+                                pTooltip="La EPSM siempre debe transmitir este test" tooltipPosition="top"></i>
+                        </span>
+                        <p-tag *ngIf="t.estado !== 'sin-dato'" [value]="t.etiqueta" [severity]="t.severidad"></p-tag>
+                        <span *ngIf="t.estado === 'sin-dato'" class="psf-test__vacio">Sin dato</span>
+                    </div>
+                </div>
+            </div>
+
+            <p-message *ngIf="resumenTests.faltanObligatorios.length" severity="warn" styleClass="w-full mt-3"
+                [text]="'No se recibieron los tests obligatorios: ' + resumenTests.faltanObligatorios.join(', ') + '.'">
+            </p-message>
+        </section>
+
+        <!-- ================= Examen y equipo ================= -->
+        <section class="psf-seccion">
+            <h4 class="psf-seccion__titulo"><i class="pi pi-desktop"></i> Examen y equipo</h4>
+            <div class="grid">
+                <div class="col-12 md:col-4 psf-campo">
+                    <label>Código de examen</label><span class="font-mono">{{ r.codigoExamen }}</span>
+                </div>
+                <div class="col-6 md:col-4 psf-campo"><label>EPSM</label><span>{{ r.codigoEpsm }}</span></div>
+                <div class="col-6 md:col-4 psf-campo">
+                    <label>Empresa evaluadora</label><span>{{ r.codigoEmpresaEvaluadora | psfVacio }}</span>
+                </div>
+                <div class="col-6 md:col-4 psf-campo">
+                    <label>Equipo (RNME)</label><span>{{ r.codigoEquipoRnme }}</span>
+                </div>
+                <div class="col-6 md:col-4 psf-campo">
+                    <label>Nº de serie</label><span>{{ r.numeroSerieEquipo | psfVacio }}</span>
+                </div>
+                <div class="col-6 md:col-4 psf-campo">
+                    <label>Resolución de habilitación</label>
+                    <span>{{ r.resolucionNumero ? (r.resolucionNumero + '/' + (r.resolucionAnio || '')) : '—' }}</span>
+                </div>
+                <div class="col-6 md:col-4 psf-campo">
+                    <label>Departamento del equipo</label>
+                    <span>{{ (r.nombreDepartamentoEquipo || r.codigoDepartamentoEquipo) | psfVacio }}</span>
+                    <small class="text-600" *ngIf="r.nombreDepartamentoEquipo">Cód. {{ r.codigoDepartamentoEquipo }}</small>
+                </div>
+                <div class="col-6 md:col-4 psf-campo">
+                    <label>Distrito del equipo</label>
+                    <span>{{ (r.nombreDistritoEquipo || r.codigoDistritoEquipo) | psfVacio }}</span>
+                    <small class="text-600" *ngIf="r.nombreDistritoEquipo">Cód. {{ r.codigoDistritoEquipo }}</small>
+                </div>
+                <div class="col-12 md:col-4 psf-campo">
+                    <label>Ubicación</label>
+                    <span>
+                        <a *ngIf="mapaUrl; else sinCoordenadas" [href]="mapaUrl" target="_blank" rel="noopener">
+                            {{ r.latitud }}, {{ r.longitud }} <i class="pi pi-external-link text-xs"></i>
+                        </a>
+                        <ng-template #sinCoordenadas>—</ng-template>
+                    </span>
+                </div>
+                <div class="col-12 psf-campo">
+                    <label>Referencia de la empresa</label>
+                    <span class="white-space-normal">{{ r.referenciaUbicacionEmpresa | psfVacio }}</span>
+                </div>
+            </div>
+        </section>
+
+        <!-- ================= Profesionales ================= -->
+        <section class="psf-seccion">
+            <h4 class="psf-seccion__titulo"><i class="pi pi-users"></i> Evaluador y médico</h4>
+            <div class="grid">
+                <div class="col-12 md:col-4 psf-campo">
+                    <label>Evaluador</label>
+                    <span>{{ r.evaluadorNombreCompleto | psfVacio }}</span>
+                    <small class="text-600" *ngIf="r.evaluadorNroDocumento">CI {{ r.evaluadorNroDocumento }}</small>
+                </div>
+                <div class="col-12 md:col-4 psf-campo">
+                    <label>Firma del evaluador</label>
+                    <img *ngIf="imagenes['FIRMA_EVALUADOR'] as firma; else sinFirmaEvaluador" [src]="firma"
+                        class="psf-firma" alt="Firma del evaluador">
+                    <ng-template #sinFirmaEvaluador>
+                        <span>{{ adjunto('FIRMA_EVALUADOR') ? 'Recibida' : '—' }}</span>
+                    </ng-template>
+                </div>
+                <div class="col-12 md:col-4 psf-campo">
+                    <label>Médico</label>
+                    <span>{{ r.medicoNombreCompleto | psfVacio }}</span>
+                    <small class="text-600" *ngIf="r.medicoRegistroProfesional">Reg. {{ r.medicoRegistroProfesional }}</small>
+                </div>
+            </div>
+        </section>
+
+        <!-- ================= Adjuntos ================= -->
+        <section class="psf-seccion">
+            <h4 class="psf-seccion__titulo"><i class="pi pi-paperclip"></i> Documentos recibidos</h4>
+
+            <p-message *ngIf="!puedeDescargar && r.adjuntos?.length" severity="info" styleClass="w-full mb-2"
+                text="Su perfil permite ver qué documentos se recibieron, pero no descargarlos."></p-message>
+
+            <div *ngIf="!r.adjuntos?.length" class="text-600">No se recibieron documentos.</div>
+
+            <div class="psf-adjuntos" *ngIf="r.adjuntos?.length">
+                <div class="psf-adjunto" *ngFor="let a of r.adjuntos">
+                    <div class="flex align-items-start gap-3">
+                        <i class="text-2xl text-primary" [ngClass]="esPdf(a) ? 'pi pi-file-pdf' : 'pi pi-image'"></i>
+                        <div class="flex-1 min-w-0">
+                            <div class="font-semibold">{{ a.tipo | psfEtiqueta:'adjunto' }}</div>
+                            <div class="text-600 text-sm text-overflow-ellipsis overflow-hidden white-space-nowrap"
+                                [pTooltip]="a.nombreArchivo">{{ a.nombreArchivo }}</div>
+                            <div class="text-500 text-xs mt-1">{{ a.tipoMime }} · {{ a.tamanioBytes | psfBytes }}</div>
+                            <div class="flex gap-2 flex-wrap mt-2">
+                                <p-tag *ngIf="a.firmadoElectronicamente" severity="success" icon="pi pi-verified"
+                                    value="Firma electrónica"></p-tag>
+                                <ng-container [ngSwitch]="integridad[a.tipo]">
+                                    <p-tag *ngSwitchCase="'ok'" severity="success" icon="pi pi-shield"
+                                        value="Íntegro"></p-tag>
+                                    <p-tag *ngSwitchCase="'alterado'" severity="danger" icon="pi pi-exclamation-triangle"
+                                        value="No coincide el hash"></p-tag>
+                                    <p-tag *ngSwitchCase="'no-disponible'" severity="warning"
+                                        value="Sin verificar"></p-tag>
+                                </ng-container>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="psf-adjunto__acciones" *ngIf="puedeDescargar">
+                        <button pButton type="button" icon="pi pi-eye" class="p-button-text p-button-sm"
+                            *ngIf="esPdf(a)" pTooltip="Ver" tooltipPosition="top"
+                            [loading]="descargando[a.tipo]" (click)="verPdf(a)"></button>
+                        <button pButton type="button" icon="pi pi-download" class="p-button-text p-button-sm"
+                            pTooltip="Descargar" tooltipPosition="top" [disabled]="descargando[a.tipo]"
+                            (click)="descargar(a)"></button>
+                        <button pButton type="button" icon="pi pi-shield" class="p-button-text p-button-sm"
+                            *ngIf="puedeVerificarIntegridad && a.hashSha256" pTooltip="Verificar integridad (SHA-256)"
+                            tooltipPosition="top" [loading]="integridad[a.tipo] === 'verificando'"
+                            (click)="verificarIntegridad(a)"></button>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- ================= Recepcion ================= -->
+        <section class="psf-seccion">
+            <h4 class="psf-seccion__titulo"><i class="pi pi-inbox"></i> Recepción</h4>
+            <div class="grid">
+                <div class="col-6 md:col-3 psf-campo">
+                    <label>Estado de procesamiento</label>
+                    <span>
+                        <p-tag [value]="r.estadoDescripcion || (r.estadoProcesamiento | psfEtiqueta:'estadoProcesamiento')"
+                            [severity]="r.estadoProcesamiento | psfSeveridad:'estadoProcesamiento'"></p-tag>
+                    </span>
+                </div>
+                <div class="col-6 md:col-3 psf-campo">
+                    <label>Recibido</label>
+                    <span>{{ (r.fechaHoraRecepcion | date:'dd/MM/yyyy HH:mm:ss') | psfVacio }}</span>
+                </div>
+                <div class="col-6 md:col-3 psf-campo">
+                    <label>IP de origen</label><span>{{ r.ipOrigen | psfVacio }}</span>
+                </div>
+                <div class="col-6 md:col-3 psf-campo">
+                    <label>Nº de registro</label><span>{{ r.id }}</span>
+                </div>
+                <div class="col-12 psf-campo" *ngIf="r.motivoRechazo">
+                    <label>Motivo de rechazo</label><span class="text-red-600">{{ r.motivoRechazo }}</span>
+                </div>
+                <!-- div class="col-12 md:col-6 psf-campo">
+                    <label>Hash del payload</label>
+                    <span class="font-mono text-sm word-break-all">{{ r.hashPayload | psfVacio }}</span>
+                </div -->
+                <div class="col-12 md:col-6 psf-campo">
+                    <label>URL del documento en la EPSM</label>
+                    <span class="word-break-all">
+                        <a *ngIf="r.urlDocumento; else sinUrl" [href]="r.urlDocumento" target="_blank"
+                            rel="noopener noreferrer">{{ r.urlDocumento }}</a>
+                        <ng-template #sinUrl>—</ng-template>
+                    </span>
+                </div>
+                <div class="col-6 md:col-3 psf-campo" *ngIf="r.fechaModificacion">
+                    <label>Última modificación</label>
+                    <span>{{ r.fechaModificacion | date:'dd/MM/yyyy HH:mm' }}</span>
+                </div>
+                <div class="col-6 md:col-3 psf-campo" *ngIf="r.usuarioModificacion">
+                    <label>Modificado por</label><span>{{ r.usuarioModificacion }}</span>
+                </div>
+            </div>
+        </section>
+    </div>
+
+    <ng-template pTemplate="footer">
+        <button pButton type="button" label="Cerrar" icon="pi pi-times" class="p-button-outlined"
+            (click)="cerrar()"></button>
+    </ng-template>
+</p-dialog>
+
+<!-- Visor de PDF -->
+<p-dialog [(visible)]="mostrarPdf" [header]="pdfTitulo" [modal]="true" appendTo="body" [maximizable]="true"
+    [style]="{ width: '80vw', height: '90vh' }" [breakpoints]="{ '767px': '100vw' }" (onHide)="cerrarPdf()"
+    [contentStyle]="{ padding: 0, height: '100%' }">
+    <iframe *ngIf="pdfUrl" [src]="pdfUrl" class="psf-visor-pdf" title="Documento PDF"></iframe>
+</p-dialog>

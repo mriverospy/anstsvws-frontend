@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" role="img" aria-label="ANTSV">
+  <!-- Logo provisorio: reemplazar por el isologo oficial manteniendo el nombre del archivo -->
+  <defs>
+    <linearGradient id="g" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#0097A7"/>
+      <stop offset="1" stop-color="#001655"/>
+    </linearGradient>
+  </defs>
+  <rect width="64" height="64" rx="14" fill="url(#g)"/>
+  <path d="M22 54 L29 10 H35 L42 54" fill="none" stroke="#ffffff" stroke-width="5" stroke-linejoin="round"/>
+  <path d="M32 18 V24 M32 30 V36 M32 42 V48" stroke="#fef9c3" stroke-width="3" stroke-linecap="round"/>
+</svg>

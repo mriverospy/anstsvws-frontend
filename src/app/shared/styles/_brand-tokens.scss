@@ -1,0 +1,77 @@
+// ═══════════════════════════════════════════════════════════════════════════════
+// Identidad visual ANTSV: paleta base (ajustar con los colores institucionales)
+// ═══════════════════════════════════════════════════════════════════════════════
+
+$brand-navy:        #001655;
+$brand-navy-soft:   #334155;
+$brand-teal:        #0097A7;
+$brand-teal-dark:   #00796B;
+$brand-teal-light:  #e0f7fa;
+
+$brand-plum:        #9d3b6b;
+$brand-plum-dark:   #7a2d5c;
+$brand-plum-light:  #fdf2f8;
+$brand-plum-soft:   #fce7f3;
+$brand-rose:        #ec4899;
+$brand-rose-soft:   #fff1f2;
+
+$brand-sky:         #b6fbff;
+$brand-sky-deep:    #83a4d4;
+$brand-warm:        #fef9c3;
+
+$login-ie-green:    #689F38;
+
+// Sidebar claro (mockup)
+$sidebar-bg:        #f8fafc;
+$sidebar-border:    #e8edf3;
+$sidebar-text:      #475569;
+$sidebar-text-muted: #94a3b8;
+$sidebar-hover:     rgba(157, 59, 107, 0.06);
+$sidebar-active-bg: $brand-plum-soft;
+$sidebar-active-text: $brand-plum-dark;
+$sidebar-active-border: $brand-plum;
+
+$widget-pink:       #ec4899;
+$widget-pink-bg:    #fdf2f8;
+$widget-purple:     #a855f7;
+$widget-purple-bg:  #faf5ff;
+$widget-green:      #22c55e;
+$widget-green-bg:   #f0fdf4;
+$widget-amber:      #f59e0b;
+$widget-amber-bg:   #fffbeb;
+$widget-blue:       #3b82f6;
+$widget-blue-bg:    #eff6ff;
+$widget-teal:       #0097A7;
+$widget-teal-bg:    #f0fdfa;
+
+$brand-surface:     #f1f5f9;
+
+$topbar-bg:         #ffffff;
+$topbar-text:       $brand-navy-soft;
+$topbar-border:     #e8edf3;
+$topbar-accent-line: linear-gradient(90deg, $brand-plum 0%, $brand-rose 50%, $brand-warm 100%);
+
+$accent:            $brand-plum;
+$accent-light:      $brand-plum-soft;
+$accent-text:       $brand-plum-dark;
+
+$text-primary:      #1e293b;
+$text-secondary:    #64748b;
+$text-muted:        #94a3b8;
+
+$hover-bg:          rgba(157, 59, 107, 0.05);
+$active-bg:         $brand-plum-soft;
+$active-border:     $brand-plum;
+
+$status-positive-bg:   #ecfdf5;
+$status-positive-text: #047857;
+
+$content-bg:        $brand-surface;
+$border-light:      #e8edf3;
+
+$radius-sm:         10px;
+$radius-md:         14px;
+$radius-lg:         18px;
+
+$shadow-card:       0 4px 24px rgba(15, 23, 42, 0.05);
+$shadow-soft:       0 1px 3px rgba(15, 23, 42, 0.04);

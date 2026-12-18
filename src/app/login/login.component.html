@@ -1,0 +1,70 @@
+<div class="pages-body login-page flex flex-column">
+    <div class="login-page__backdrop" aria-hidden="true">
+        <span class="login-page__blob login-page__blob--plum"></span>
+        <span class="login-page__blob login-page__blob--sky"></span>
+        <span class="login-page__blob login-page__blob--warm"></span>
+        <span class="login-page__dots login-page__dots--tl"></span>
+        <span class="login-page__dots login-page__dots--mr"></span>
+    </div>
+
+    <div class="login-brand">
+        <img src="assets/layout/images/antsv-logo-completo.png"
+            alt="Agencia Nacional de Tránsito y Seguridad Vial - Paraguay" class="login-brand__logo">
+    </div>
+
+    <div class="login-card-wrapper align-self-center mt-auto mb-auto">
+        <div class="pages-panel login-card card flex flex-column">
+
+            <div class="login-card__badge">
+                <span>Acceso</span>
+            </div>
+
+            <p-toast position="top-center"></p-toast>
+
+            <form [formGroup]="signinForm" (ngSubmit)="signin()" autocomplete="off" class="login-form" novalidate>
+                <h1 class="login-form__title">Bienvenido al sistema</h1>
+
+                <div class="input-panel flex flex-column">
+                    <div class="login-field-group">
+                        <div class="p-inputgroup login-field" [class.login-field--invalid]="showFieldError('username')">
+                            <span class="p-inputgroup-addon"><i class="pi pi-user" aria-hidden="true"></i></span>
+                            <span class="p-float-label">
+                                <input type="text" id="username" formControlName="username" pInputText
+                                    autocomplete="username" [attr.aria-invalid]="showFieldError('username')">
+                                <label for="username">Usuario</label>
+                            </span>
+                        </div>
+                        <div class="login-field-error" [class.login-field-error--visible]="showFieldError('username')" role="alert">
+                            <i class="pi pi-exclamation-circle" aria-hidden="true"></i>
+                            <span>Ingrese su nombre de usuario</span>
+                        </div>
+                    </div>
+
+                    <div class="login-field-group mt-3">
+                        <div class="p-inputgroup login-field" [class.login-field--invalid]="showFieldError('password')">
+                            <span class="p-inputgroup-addon"><i class="pi pi-lock" aria-hidden="true"></i></span>
+                            <span class="p-float-label">
+                                <input type="password" id="password" formControlName="password" pInputText
+                                    autocomplete="current-password" [attr.aria-invalid]="showFieldError('password')">
+                                <label for="password">Contraseña</label>
+                            </span>
+                        </div>
+                        <div class="login-field-error" [class.login-field-error--visible]="showFieldError('password')" role="alert">
+                            <i class="pi pi-exclamation-circle" aria-hidden="true"></i>
+                            <span>Ingrese su contraseña</span>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="login-actions">
+                    <button pButton pRipple type="submit" class="login-btn-primary" icon="pi pi-sign-in"
+                        label="Ingresar al sistema" [loading]="ingresando"></button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <footer class="login-footer">
+        <small class="login-footer__texto">© {{ anio }} ANTSV</small>
+    </footer>
+</div>

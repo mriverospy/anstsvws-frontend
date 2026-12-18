@@ -1,0 +1,20 @@
+.usuarios-cabecera { display: flex; justify-content: space-between; align-items: center; gap: 1rem; flex-wrap: wrap; }
+.usuarios-cabecera p { color: var(--text-color-secondary); margin-bottom: 0; }
+.tabla-contenedor { overflow-x: auto; margin-top: 1.5rem; }
+.tabla-usuarios { width: 100%; border-collapse: collapse; }
+.tabla-usuarios th, .tabla-usuarios td { text-align: left; border-bottom: 1px solid var(--surface-border); padding: .8rem; vertical-align: middle; }
+.tabla-usuarios th { color: var(--text-color-secondary); font-size: .875rem; }
+.acciones { display: flex; flex-wrap: wrap; gap: .5rem; min-width: 15rem; }
+.perfil-etiqueta { display: inline-block; padding: .2rem .45rem; margin: .15rem; border-radius: .3rem; background: var(--surface-100); font-size: .75rem; }
+.paginacion, .dialogo-acciones { display: flex; justify-content: flex-end; align-items: center; gap: .75rem; margin-top: 1.25rem; }
+.formulario-usuario label input, .formulario-usuario label select { display: block; margin-top: .4rem; }
+.formulario-usuario select { padding: .7rem; border: 1px solid var(--surface-border); border-radius: .375rem; background: var(--surface-card); color: var(--text-color); }
+.formulario-usuario small, .perfil-opcion small { display: block; color: var(--text-color-secondary); margin-top: .3rem; }
+.perfiles-alta { display: flex; justify-content: space-between; align-items: center; gap: 1rem; padding: 1rem; border: 1px solid var(--surface-border); border-radius: .5rem; }
+.perfiles-alta p { margin: .4rem 0 0; color: var(--text-color-secondary); }
+.lista-perfiles { display: grid; gap: .5rem; margin-top: 1rem; }
+.perfil-opcion { display: flex; align-items: flex-start; gap: .75rem; padding: .85rem; border: 1px solid var(--surface-border); border-radius: .5rem; cursor: pointer; }
+.perfil-opcion:hover { background: var(--surface-hover); }
+.ayuda { color: var(--text-color-secondary); font-size: .9rem; line-height: 1.5; }
+.mensaje-error { color: #b42318; }
+.mensaje-exito { color: #18733a; }

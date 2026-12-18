@@ -1,0 +1,210 @@
+<div class="grid" *ngIf="sesion.puedeVerResultados">
+    <div class="col-12">
+        <div class="card psf-pantalla">
+            <p-toast key="psf"></p-toast>
+
+            <p-toolbar styleClass="mb-3">
+                <ng-template pTemplate="left">
+                    <div>
+                        <h5 class="m-0">Consulta de evaluados</h5>
+                        <small class="text-600">Registros de aptitud psicofísica transmitidos por las EPSM</small>
+                    </div>
+                </ng-template>
+                <ng-template pTemplate="right">
+                    <p-tag *ngIf="epsmPropia" icon="pi pi-building" severity="info" styleClass="mr-2"
+                        [value]="epsmPropia" pTooltip="Solo se muestran los registros de su empresa"
+                        tooltipPosition="left"></p-tag>
+                    <button pButton type="button" label="Exportar" icon="pi pi-file-excel"
+                        class="p-button-success p-button-outlined" [loading]="exportando"
+                        [disabled]="cargando || !totalRegistros" (click)="exportar()"></button>
+                </ng-template>
+            </p-toolbar>
+
+            <!-- ============== Filtros ============== -->
+            <form [formGroup]="filtrosForm" (ngSubmit)="buscar()" class="psf-filtros">
+                <div class="formgrid grid p-fluid">
+                    <div class="field col-12 md:col-4 lg:col-2">
+                        <label for="f-doc">Nº de documento</label>
+                        <input pInputText id="f-doc" formControlName="evaluadoNroDocumento" placeholder="Ej. 4567890"
+                            inputmode="numeric">
+                    </div>
+                    <div class="field col-12 md:col-8 lg:col-3">
+                        <label for="f-nombre">Nombre del evaluado</label>
+                        <input pInputText id="f-nombre" formControlName="evaluadoNombre" placeholder="Contiene…">
+                    </div>
+                    <div class="field col-12 md:col-4 lg:col-2">
+                        <label for="f-resultado">Resultado</label>
+                        <p-dropdown inputId="f-resultado" [options]="opcionesResultado" formControlName="resultadoFinal"
+                            optionLabel="label" optionValue="value" placeholder="Todos" [showClear]="true"
+                            appendTo="body"></p-dropdown>
+                    </div>
+                    <div class="field col-6 md:col-4 lg:col-2">
+                        <label for="f-desde">Examen desde</label>
+                        <p-calendar inputId="f-desde" formControlName="fechaDesde" dateFormat="dd/mm/yy"
+                            [showIcon]="true" [showButtonBar]="true" [maxDate]="hoy" appendTo="body"></p-calendar>
+                    </div>
+                    <div class="field col-6 md:col-4 lg:col-2">
+                        <label for="f-hasta">Examen hasta</label>
+                        <p-calendar inputId="f-hasta" formControlName="fechaHasta" dateFormat="dd/mm/yy"
+                            [showIcon]="true" [showButtonBar]="true" [maxDate]="hoy" appendTo="body"></p-calendar>
+                    </div>
+                    <div class="field col-12 md:col-4 lg:col-1 flex align-items-end">
+                        <button pButton type="button" class="p-button-text psf-btn-mas"
+                            [icon]="mostrarAvanzados ? 'pi pi-chevron-up' : 'pi pi-sliders-h'"
+                            [label]="'Más' + (cantidadAvanzados ? ' (' + cantidadAvanzados + ')' : '')"
+                            (click)="mostrarAvanzados = !mostrarAvanzados"></button>
+                    </div>
+
+                    <ng-container *ngIf="mostrarAvanzados">
+                        <div class="field col-12 md:col-4 lg:col-3">
+                            <label for="f-examen">Código de examen</label>
+                            <input pInputText id="f-examen" formControlName="codigoExamen">
+                        </div>
+                        <div class="field col-12 md:col-4 lg:col-2" *ngIf="!sesion.estaAcotadoAEpsm">
+                            <label for="f-epsm">EPSM</label>
+                            <input pInputText id="f-epsm" formControlName="codigoEpsm" placeholder="Ej. EPSM-0012">
+                        </div>
+                        <div class="field col-12 md:col-4 lg:col-2">
+                            <label for="f-equipo">Equipo (RNME)</label>
+                            <input pInputText id="f-equipo" formControlName="codigoEquipoRnme">
+                        </div>
+                        <div class="field col-12 md:col-4 lg:col-2">
+                            <label for="f-estado">Estado de procesamiento</label>
+                            <p-dropdown inputId="f-estado" [options]="opcionesEstado" formControlName="estadoProcesamiento"
+                                optionLabel="label" optionValue="value" placeholder="Todos" [showClear]="true"
+                                appendTo="body"></p-dropdown>
+                        </div>
+                        <div class="field col-4 md:col-4 lg:col-1">
+                            <label for="f-categoria">Categoría</label>
+                            <input pInputText id="f-categoria" formControlName="codigoCategoriaLicencia" placeholder="B1">
+                        </div>
+                        <div class="field col-4 md:col-2 lg:col-1">
+                            <label for="f-dpto">Dpto.</label>
+                            <input pInputText id="f-dpto" formControlName="codigoDepartamento" pTooltip="Departamento del domicilio">
+                        </div>
+                        <div class="field col-4 md:col-2 lg:col-1">
+                            <label for="f-dist">Distrito</label>
+                            <input pInputText id="f-dist" formControlName="codigoDistrito" pTooltip="Distrito del domicilio">
+                        </div>
+                    </ng-container>
+
+                    <div class="field col-12 flex justify-content-end gap-2">
+                        <button pButton type="button" label="Limpiar" icon="pi pi-filter-slash"
+                            class="p-button-outlined w-auto" (click)="limpiar()"></button>
+                        <button pButton type="submit" label="Buscar" icon="pi pi-search" class="w-auto"
+                            [disabled]="cargando"></button>
+                    </div>
+                </div>
+            </form>
+
+            <!-- ============== Tabla ============== -->
+            <p-table #tabla [value]="registros" dataKey="id" [lazy]="true" (onLazyLoad)="cargar($event)"
+                [paginator]="true" [rows]="filasPorPagina" [rowsPerPageOptions]="[10, 20, 50, 100]"
+                [totalRecords]="totalRegistros" [loading]="cargando" sortField="fechaHoraExamen" [sortOrder]="-1"
+                [rowHover]="true" responsiveLayout="stack" [breakpoint]="'960px'"
+                styleClass="p-datatable-sm psf-tabla" currentPageReportTemplate="{first} a {last} de {totalRecords}"
+                [showCurrentPageReport]="true">
+
+                <ng-template pTemplate="header">
+                    <tr>
+                        <th pSortableColumn="fechaHoraExamen" style="width: 9rem">Examen <p-sortIcon field="fechaHoraExamen"></p-sortIcon></th>
+                        <th pSortableColumn="evaluadoNroDocumento">Documento <p-sortIcon field="evaluadoNroDocumento"></p-sortIcon></th>
+                        <th pSortableColumn="evaluadoNombreCompleto" style="min-width: 14rem">Evaluado <p-sortIcon field="evaluadoNombreCompleto"></p-sortIcon></th>
+                        <th pSortableColumn="codigoCategoriaLicencia" class="text-center">Cat. <p-sortIcon field="codigoCategoriaLicencia"></p-sortIcon></th>
+                        <th pSortableColumn="resultadoFinal" class="text-center">Resultado <p-sortIcon field="resultadoFinal"></p-sortIcon></th>
+                        <th pSortableColumn="codigoEpsm" *ngIf="!sesion.estaAcotadoAEpsm">EPSM <p-sortIcon field="codigoEpsm"></p-sortIcon></th>
+                        <th pSortableColumn="codigoEquipoRnme">Equipo <p-sortIcon field="codigoEquipoRnme"></p-sortIcon></th>
+                        <th pSortableColumn="estadoProcesamiento" class="text-center">Estado <p-sortIcon field="estadoProcesamiento"></p-sortIcon></th>
+                        <th class="text-center" style="width: 8rem">Tests</th>
+                        <th class="text-center">Documentos</th>
+                        <th class="text-center" style="width: 7.5rem">Acciones</th>
+                    </tr>
+                </ng-template>
+
+                <ng-template pTemplate="body" let-r>
+                    <tr>
+                        <td>
+                            <span class="p-column-title">Examen</span>
+                            <div>{{ r.fechaHoraExamen | date:'dd/MM/yyyy' }}</div>
+                            <small class="text-600">{{ r.fechaHoraExamen | date:'HH:mm' }}</small>
+                        </td>
+                        <td>
+                            <span class="p-column-title">Documento</span>
+                            <span class="text-600 text-xs mr-1">{{ r.evaluadoTipoDocumento || 'CI' }}</span>{{ r.evaluadoNroDocumento }}
+                        </td>
+                        <td>
+                            <span class="p-column-title">Evaluado</span>
+                            <div class="font-semibold">{{ r.evaluadoNombreCompleto }}</div>
+                            <small class="text-600 font-mono">{{ r.codigoExamen }}</small>
+                        </td>
+                        <td class="text-center"><span class="p-column-title">Categoría</span>{{ r.codigoCategoriaLicencia | psfVacio }}</td>
+                        <td class="text-center">
+                            <span class="p-column-title">Resultado</span>
+                            <p-tag [value]="r.resultadoFinal | psfEtiqueta:'resultado'"
+                                [severity]="r.resultadoFinal | psfSeveridad:'resultado'"
+                                [pTooltip]="r.restricciones" tooltipPosition="top"></p-tag>
+                        </td>
+                        <td *ngIf="!sesion.estaAcotadoAEpsm"><span class="p-column-title">EPSM</span>{{ r.codigoEpsm }}</td>
+                        <td><span class="p-column-title">Equipo</span>{{ r.codigoEquipoRnme }}</td>
+                        <td class="text-center">
+                            <span class="p-column-title">Estado</span>
+                            <p-tag [value]="r.estadoProcesamiento | psfEtiqueta:'estadoProcesamiento'"
+                                [severity]="r.estadoProcesamiento | psfSeveridad:'estadoProcesamiento'"
+                                [pTooltip]="r.motivoRechazo" tooltipPosition="top"></p-tag>
+                        </td>
+                        <td class="text-center">
+                            <span class="p-column-title">Tests</span>
+                            <span class="psf-tests-mini" [pTooltip]="tooltipTests[r.id]" tooltipPosition="top"
+                                tooltipStyleClass="psf-tooltip-ancho">
+                                <i *ngFor="let t of testsPorFila[r.id]" class="psf-punto"
+                                    [ngClass]="'psf-punto--' + t.estado"></i>
+                            </span>
+                        </td>
+                        <td class="text-center">
+                            <span class="p-column-title">Documentos</span>
+                            <span class="psf-iconos-adjuntos">
+                                <i class="pi pi-file-pdf" [class.psf-presente]="tieneAdjunto(r, 'PDF_RESULTADO')"
+                                    [pTooltip]="tieneAdjunto(r, 'PDF_RESULTADO') ? 'PDF recibido' : 'Sin PDF'"></i>
+                                <i class="pi pi-image" [class.psf-presente]="tieneAdjunto(r, 'FOTOGRAFIA_EVALUADO')"
+                                    [pTooltip]="tieneAdjunto(r, 'FOTOGRAFIA_EVALUADO') ? 'Fotografía recibida' : 'Sin fotografía'"></i>
+                                <i class="pi pi-pencil"
+                                    [class.psf-presente]="tieneAdjunto(r, 'FIRMA_EVALUADO') && tieneAdjunto(r, 'FIRMA_EVALUADOR')"
+                                    [pTooltip]="(tieneAdjunto(r, 'FIRMA_EVALUADO') ? 'Firma evaluado ✓' : 'Sin firma evaluado') + ' · ' + (tieneAdjunto(r, 'FIRMA_EVALUADOR') ? 'Firma evaluador ✓' : 'Sin firma evaluador')"></i>
+                            </span>
+                        </td>
+                        <td class="text-center white-space-nowrap">
+                            <span class="p-column-title">Acciones</span>
+                            <button pButton type="button" icon="pi pi-eye" class="p-button-rounded p-button-text"
+                                pTooltip="Ver registro" tooltipPosition="left" (click)="ver(r)"></button>
+                            <button pButton type="button" icon="pi pi-download"
+                                class="p-button-rounded p-button-text"
+                                *ngIf="sesion.puedeDescargar && tieneAdjunto(r, 'PDF_RESULTADO')"
+                                [loading]="descargandoId === r.id" pTooltip="Descargar PDF firmado"
+                                tooltipPosition="left" (click)="descargarPdf(r)"></button>
+                        </td>
+                    </tr>
+                </ng-template>
+
+                <ng-template pTemplate="emptymessage">
+                    <tr>
+                        <td [attr.colspan]="sesion.estaAcotadoAEpsm ? 10 : 11" class="text-center p-4">
+                            <i class="pi pi-search text-3xl text-400 block mb-2"></i>
+                            No se encontraron evaluados para los filtros seleccionados.
+                        </td>
+                    </tr>
+                </ng-template>
+
+                <ng-template pTemplate="paginatorleft">
+                    <span class="font-semibold">Total: {{ totalRegistros | number }}</span>
+                </ng-template>
+            </p-table>
+
+            <app-resultado-psicofisico-detalle [resultadoId]="resultadoAbierto"
+                [(visible)]="mostrarResultado"></app-resultado-psicofisico-detalle>
+        </div>
+    </div>
+</div>
+
+<div class="card" *ngIf="!sesion.puedeVerResultados">
+    <p-message severity="warn" text="No cuenta con permisos para consultar los registros de evaluados."></p-message>
+</div>

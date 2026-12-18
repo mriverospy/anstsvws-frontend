@@ -1,0 +1,53 @@
+.psf-iconos-adjuntos {
+    display: inline-flex;
+    gap: 0.6rem;
+    font-size: 1.05rem;
+
+    i {
+        color: var(--surface-400);
+    }
+
+    i.psf-presente {
+        color: var(--primary-color);
+    }
+}
+
+.psf-btn-mas {
+    white-space: nowrap;
+}
+
+.psf-tests-mini {
+    display: inline-flex;
+    gap: 0.25rem;
+    align-items: center;
+    cursor: help;
+}
+
+.psf-punto {
+    width: 0.55rem;
+    height: 0.55rem;
+    border-radius: 50%;
+    display: inline-block;
+    background: var(--surface-300);
+
+    &--apto {
+        background: var(--green-500);
+    }
+
+    &--restringido {
+        background: var(--yellow-500);
+    }
+
+    &--no-apto {
+        background: var(--red-500);
+    }
+
+    &--sin-dato {
+        background: transparent;
+        border: 1px dashed var(--surface-400);
+    }
+}
+
+::ng-deep .psf-tooltip-ancho .p-tooltip-text {
+    white-space: normal;
+}

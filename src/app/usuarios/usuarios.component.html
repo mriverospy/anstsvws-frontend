@@ -1,0 +1,86 @@
+<div class="card">
+    <div class="usuarios-cabecera">
+        <div>
+            <h2>Administración de usuarios</h2>
+            <p>Configure el acceso de funcionarios y cuentas de las EPSM.</p>
+        </div>
+        <button pButton type="button" label="Nuevo usuario" icon="pi pi-plus" (click)="nuevo()"></button>
+    </div>
+
+    <p *ngIf="mensaje" role="status" class="mensaje-exito">{{ mensaje }}</p>
+    <p *ngIf="error" role="alert" class="mensaje-error">{{ error }}</p>
+
+    <div class="tabla-contenedor">
+        <table class="tabla-usuarios">
+            <thead><tr><th>Usuario</th><th>Nombre</th><th>Correo</th><th>EPSM</th><th>Estado</th><th>Perfiles</th><th>Acciones</th></tr></thead>
+            <tbody>
+                <tr *ngFor="let u of usuarios">
+                    <td>{{ u.username }}</td><td>{{ u.nombre }} {{ u.apellido }}</td><td>{{ u.email }}</td>
+                    <td>{{ u.codigoEpsm || '—' }}</td><td>{{ u.estado }}</td>
+                    <td><span class="perfil-etiqueta" *ngFor="let rol of u.roles">{{ rol }}</span></td>
+                    <td><div class="acciones">
+                        <button pButton type="button" class="p-button-outlined p-button-sm" icon="pi pi-pencil" label="Editar" (click)="editar(u)"></button>
+                        <button pButton type="button" class="p-button-outlined p-button-sm" icon="pi pi-users" label="Perfiles" (click)="abrirPerfiles(u)"></button>
+                        <button pButton type="button" class="p-button-outlined p-button-danger p-button-sm" icon="pi pi-user-minus" label="Desactivar" *ngIf="u.estado === 'ACTIVO'" (click)="confirmarCambioEstado(u)"></button>
+                        <button pButton type="button" class="p-button-outlined p-button-success p-button-sm" icon="pi pi-user-plus" label="Activar" *ngIf="u.estado === 'INACTIVO'" (click)="confirmarCambioEstado(u)"></button>
+                    </div></td>
+                </tr>
+            </tbody>
+        </table>
+    </div>
+    <div class="paginacion">
+        <button pButton type="button" class="p-button-text p-button-sm" icon="pi pi-angle-left" label="Anterior" [disabled]="pagina === 0" (click)="cambiarPagina(-1)"></button>
+        <span>Página {{ pagina + 1 }}</span>
+        <button pButton type="button" class="p-button-text p-button-sm" icon="pi pi-angle-right" iconPos="right" label="Siguiente" [disabled]="ultima" (click)="cambiarPagina(1)"></button>
+    </div>
+</div>
+
+<p-dialog [(visible)]="mostrarFormulario" [header]="formulario?.id ? 'Editar usuario' : 'Nuevo usuario'" [modal]="true" [draggable]="false" appendTo="body" [style]="{ width: '48rem', maxWidth: '95vw' }">
+    <form *ngIf="formulario" #form="ngForm" (ngSubmit)="guardar(form.valid === true)">
+        <p *ngIf="errorDialogo" role="alert" class="mensaje-error">{{ errorDialogo }}</p>
+        <div class="grid formulario-usuario">
+            <label class="col-12 md:col-6">Usuario *<input pInputText class="w-full" name="username" [(ngModel)]="formulario.username" required maxlength="60" pattern="[A-Za-z0-9._@-]+"></label>
+            <label class="col-12 md:col-6">Correo *<input pInputText class="w-full" name="email" type="email" email [(ngModel)]="formulario.email" required maxlength="150"></label>
+            <label class="col-12 md:col-6">Nombre *<input pInputText class="w-full" name="nombre" [(ngModel)]="formulario.nombre" required maxlength="120"></label>
+            <label class="col-12 md:col-6">Apellido *<input pInputText class="w-full" name="apellido" [(ngModel)]="formulario.apellido" required maxlength="120"></label>
+            <label class="col-12 md:col-6">Documento<input pInputText class="w-full" name="documento" [(ngModel)]="formulario.documento" maxlength="30"></label>
+            <label class="col-12 md:col-6">Código EPSM<input pInputText class="w-full" name="codigoEpsm" [(ngModel)]="formulario.codigoEpsm" maxlength="30"><small>Obligatorio para perfiles EPSM.</small></label>
+            <label class="col-12 md:col-6">{{ formulario.id ? 'Nueva contraseña (opcional)' : 'Contraseña *' }}<input pInputText class="w-full" name="password" type="password" [(ngModel)]="formulario.password" [required]="!formulario.id" minlength="8" maxlength="72" autocomplete="new-password"></label>
+            <label class="col-12 md:col-6">Estado *<select class="w-full" name="estado" [(ngModel)]="formulario.estado"><option value="ACTIVO">Activo</option><option value="INACTIVO">Inactivo</option></select></label>
+        </div>
+        <div *ngIf="!formulario.id" class="perfiles-alta">
+            <div><strong>Perfiles *</strong><p>{{ formulario.roles.length ? formulario.roles.join(', ') : 'Seleccione al menos un perfil.' }}</p></div>
+            <button pButton type="button" class="p-button-outlined p-button-sm" icon="pi pi-users" label="Seleccionar perfiles" (click)="abrirPerfiles()"></button>
+        </div>
+        <div class="dialogo-acciones">
+            <button pButton type="button" label="Cancelar" class="p-button-text" (click)="mostrarFormulario = false" [disabled]="guardando"></button>
+            <button pButton type="submit" label="Guardar" icon="pi pi-check" [disabled]="guardando"></button>
+        </div>
+    </form>
+</p-dialog>
+
+<p-dialog [(visible)]="mostrarPerfiles" header="Administrar perfiles" [modal]="true" [draggable]="false" appendTo="body" [style]="{ width: '36rem', maxWidth: '95vw' }">
+    <p>Seleccione los perfiles para <strong>{{ usuarioPerfiles?.username || formulario?.username || 'el nuevo usuario' }}</strong>.</p>
+    <p class="ayuda">Los perfiles EPSM pueden combinarse entre sí. Los perfiles internos no pueden combinarse con perfiles EPSM. Para perfiles EPSM, el usuario debe tener un código EPSM.</p>
+    <p *ngIf="errorDialogo" role="alert" class="mensaje-error">{{ errorDialogo }}</p>
+    <div class="lista-perfiles">
+        <label *ngFor="let p of perfiles" class="perfil-opcion">
+            <input type="checkbox" [checked]="perfilesSeleccionados.includes(p.codigo)" (change)="alternarPerfil(p.codigo, $any($event.target).checked)">
+            <span><strong>{{ p.descripcion }}</strong><small>{{ p.codigo }}</small></span>
+        </label>
+    </div>
+    <div class="dialogo-acciones">
+        <button pButton type="button" label="Cancelar" class="p-button-text" (click)="mostrarPerfiles = false" [disabled]="guardando"></button>
+        <button pButton type="button" label="Guardar perfiles" icon="pi pi-check" (click)="guardarPerfiles()" [disabled]="guardando"></button>
+    </div>
+</p-dialog>
+
+<p-dialog [(visible)]="mostrarConfirmacion" [header]="usuarioACambiarEstado?.estado === 'INACTIVO' ? 'Activar usuario' : 'Desactivar usuario'" [modal]="true" [draggable]="false" appendTo="body" [style]="{ width: '28rem', maxWidth: '95vw' }">
+    <p>¿Desea {{ usuarioACambiarEstado?.estado === 'INACTIVO' ? 'activar' : 'desactivar' }} al usuario <strong>{{ usuarioACambiarEstado?.username }}</strong>?</p>
+    <p *ngIf="usuarioACambiarEstado?.estado === 'ACTIVO'" class="ayuda">Podrá volver a activarlo desde la lista de usuarios.</p>
+    <p *ngIf="errorDialogo" role="alert" class="mensaje-error">{{ errorDialogo }}</p>
+    <div class="dialogo-acciones">
+        <button pButton type="button" label="Cancelar" class="p-button-text" (click)="mostrarConfirmacion = false" [disabled]="guardando"></button>
+        <button pButton type="button" [label]="usuarioACambiarEstado?.estado === 'INACTIVO' ? 'Activar' : 'Desactivar'" [icon]="usuarioACambiarEstado?.estado === 'INACTIVO' ? 'pi pi-user-plus' : 'pi pi-user-minus'" [class.p-button-danger]="usuarioACambiarEstado?.estado === 'ACTIVO'" [class.p-button-success]="usuarioACambiarEstado?.estado === 'INACTIVO'" (click)="cambiarEstado()" [disabled]="guardando"></button>
+    </div>
+</p-dialog>

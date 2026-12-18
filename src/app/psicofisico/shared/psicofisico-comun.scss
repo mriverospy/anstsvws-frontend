@@ -1,0 +1,143 @@
+// Estilos compartidos por las pantallas del modulo psicofisico.
+// Se incluye como primer elemento de styleUrls de cada componente.
+
+.psf-seccion {
+    background: var(--surface-50);
+    border: 1px solid var(--surface-200);
+    border-radius: 10px;
+    padding: 1rem 1.25rem;
+    margin-top: 1rem;
+
+    &:first-child {
+        margin-top: 0.25rem;
+    }
+
+    &__titulo {
+        margin: 0 0 0.75rem;
+        font-size: 1rem;
+        color: var(--primary-color);
+        display: flex;
+        align-items: center;
+        gap: 0.5rem;
+    }
+}
+
+.psf-campo {
+    display: flex;
+    flex-direction: column;
+    gap: 0.2rem;
+
+    > label {
+        font-size: 0.72rem;
+        font-weight: 600;
+        text-transform: uppercase;
+        letter-spacing: 0.03em;
+        color: var(--text-color-secondary);
+    }
+
+    > span {
+        color: var(--text-color);
+        font-weight: 500;
+    }
+}
+
+.psf-pre {
+    margin: 0;
+    padding: 0.75rem;
+    background: var(--surface-card);
+    border: 1px solid var(--surface-200);
+    border-radius: 6px;
+    white-space: pre-wrap;
+    word-break: break-word;
+    font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+    font-size: 0.85rem;
+    max-height: 14rem;
+    overflow: auto;
+}
+
+.psf-filtros {
+    background: var(--surface-50);
+    border: 1px solid var(--surface-200);
+    border-radius: 10px;
+    padding: 1rem 1rem 0;
+    margin-bottom: 0.75rem;
+
+    .field > label {
+        font-weight: 600;
+        font-size: 0.85rem;
+    }
+}
+
+.psf-atajos {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+    margin-bottom: 0.75rem;
+}
+
+.psf-chip {
+    border: 1px solid var(--surface-300);
+    background: var(--surface-card);
+    color: var(--text-color);
+    border-radius: 999px;
+    padding: 0.3rem 0.85rem;
+    font-size: 0.85rem;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    gap: 0.35rem;
+    transition: background-color 0.15s, border-color 0.15s;
+
+    &:hover {
+        background: var(--surface-100);
+    }
+
+    &--activo {
+        background: var(--primary-color);
+        border-color: var(--primary-color);
+        color: var(--primary-color-text);
+
+        &:hover {
+            background: var(--primary-color);
+        }
+    }
+
+    &--ok:not(.psf-chip--activo) i {
+        color: var(--green-500);
+    }
+
+    &--error:not(.psf-chip--activo) i {
+        color: var(--red-500);
+    }
+
+    &--ok.psf-chip--activo {
+        background: var(--green-500);
+        border-color: var(--green-500);
+    }
+
+    &--error.psf-chip--activo {
+        background: var(--red-500);
+        border-color: var(--red-500);
+    }
+}
+
+.font-mono {
+    font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+}
+
+.word-break-all {
+    word-break: break-all;
+}
+
+.text-right {
+    text-align: right;
+}
+
+.text-center {
+    text-align: center;
+}
+
+::ng-deep .psf-tooltip-ancho {
+    max-width: 32rem;
+}

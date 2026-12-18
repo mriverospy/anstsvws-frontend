@@ -1,0 +1,153 @@
+:host {
+    display: contents;
+}
+
+.psf-evaluado {
+    display: flex;
+    gap: 1.25rem;
+    align-items: flex-start;
+
+    @media (max-width: 767px) {
+        flex-direction: column;
+        align-items: center;
+    }
+
+    &__foto {
+        flex: 0 0 9.5rem;
+        width: 9.5rem;
+        height: 12rem;
+        border-radius: 8px;
+        overflow: hidden;
+        background: var(--surface-100);
+        border: 1px solid var(--surface-200);
+
+        img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
+    }
+
+    &__foto-vacia {
+        height: 100%;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        gap: 0.5rem;
+        color: var(--text-color-secondary);
+        text-align: center;
+        padding: 0.5rem;
+
+        i {
+            font-size: 3rem;
+        }
+    }
+
+    &__datos {
+        flex: 1;
+        min-width: 0;
+        width: 100%;
+    }
+}
+
+.psf-firma {
+    max-width: 100%;
+    max-height: 4.5rem;
+    object-fit: contain;
+    background: #fff;
+    border: 1px dashed var(--surface-300);
+    border-radius: 6px;
+    padding: 0.25rem;
+    align-self: flex-start;
+}
+
+.psf-adjuntos {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(16rem, 1fr));
+    gap: 0.75rem;
+}
+
+.psf-adjunto {
+    background: var(--surface-card);
+    border: 1px solid var(--surface-200);
+    border-radius: 8px;
+    padding: 0.75rem;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    gap: 0.5rem;
+
+    &__acciones {
+        display: flex;
+        justify-content: flex-end;
+        border-top: 1px solid var(--surface-100);
+        padding-top: 0.25rem;
+    }
+}
+
+.psf-visor-pdf {
+    width: 100%;
+    height: 100%;
+    min-height: 70vh;
+    border: 0;
+}
+
+.psf-tests {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(13.5rem, 1fr));
+    gap: 0.6rem;
+}
+
+.psf-test {
+    display: flex;
+    align-items: center;
+    gap: 0.65rem;
+    background: var(--surface-card);
+    border: 1px solid var(--surface-200);
+    border-radius: 8px;
+    padding: 0.6rem 0.75rem;
+
+    &__icono {
+        font-size: 1.2rem;
+        color: var(--primary-color);
+        flex: 0 0 auto;
+    }
+
+    &__cuerpo {
+        display: flex;
+        flex-direction: column;
+        align-items: flex-start;
+        gap: 0.3rem;
+        min-width: 0;
+    }
+
+    &__nombre {
+        display: flex;
+        align-items: center;
+        gap: 0.3rem;
+        font-size: 0.72rem;
+        font-weight: 600;
+        text-transform: uppercase;
+        letter-spacing: 0.03em;
+        color: var(--text-color-secondary);
+    }
+
+    &__requerido {
+        font-size: 0.5rem;
+        color: var(--red-400);
+    }
+
+    &__vacio {
+        color: var(--text-color-secondary);
+        font-weight: 500;
+    }
+
+    &--sin-dato {
+        border-style: dashed;
+
+        .psf-test__icono {
+            color: var(--surface-400);
+        }
+    }
+}

@@ -1,0 +1,106 @@
+<div class="layout-topbar">
+    <div class="layout-topbar-left layout-topbar-left--compact">
+        <a class="layout-menu-button shadow-6" (click)="appMain.onMenuButtonClick($event)" pRipple
+            pTooltip="Menú" tooltipPosition="bottom">
+            <i class="pi pi-chevron-right"></i>
+        </a>
+
+        <a class="layout-topbar-mobile-button" (click)="appMain.onTopbarMobileButtonClick($event)" pRipple>
+            <i class="pi pi-ellipsis-v fs-large"></i>
+        </a>
+    </div>
+
+    <div class="layout-topbar-right" [ngClass]="{'layout-topbar-mobile-active': appMain.mobileTopbarActive}">
+        <div class="layout-topbar-actions-left">
+            <app-breadcrumb></app-breadcrumb>
+        </div>
+
+        <!-- Busqueda sobre las opciones del menu -->
+        <div class="layout-topbar-center">
+            <div class="topbar-global-search" [class.topbar-global-search--active]="mostrarResultados">
+                <i class="pi pi-search topbar-global-search__icon" aria-hidden="true"></i>
+                <input type="search" class="topbar-global-search__input" placeholder="Buscar en el sistema..."
+                    [(ngModel)]="busqueda" (input)="onBusqueda()" (focus)="onFoco()" (blur)="onBlur()"
+                    (keydown.escape)="limpiarBusqueda()" autocomplete="off" aria-label="Buscar en el sistema">
+                <button *ngIf="busqueda" type="button" class="topbar-global-search__clear"
+                    (click)="limpiarBusqueda()" aria-label="Limpiar búsqueda">
+                    <i class="pi pi-times"></i>
+                </button>
+
+                <div class="topbar-search-panel" *ngIf="mostrarResultados" [@topbarActionPanelAnimation]="'visible'"
+                    (mousedown)="$event.preventDefault()">
+                    <div class="topbar-search-panel__header" *ngIf="busqueda.trim()">
+                        <span>Resultados del menú</span>
+                        <span class="topbar-search-panel__count" *ngIf="cantidadResultados">{{ cantidadResultados }}</span>
+                    </div>
+
+                    <ng-container *ngIf="busqueda.trim(); else ayuda">
+                        <ng-container *ngIf="resultados.length; else sinResultados">
+                            <div *ngFor="let grupo of resultados" class="topbar-search-group">
+                                <div class="topbar-search-group__header">{{ grupo.section }}</div>
+                                <button *ngFor="let r of grupo.items" type="button" class="topbar-search-item"
+                                    (click)="irA(r.item)">
+                                    <span class="topbar-search-item__icon" *ngIf="r.item.icon"><i [class]="r.item.icon"></i></span>
+                                    <span class="topbar-search-item__body">
+                                        <span class="topbar-search-item__label" [innerHTML]="resaltar(r.item.label)"></span>
+                                        <span class="topbar-search-item__path" *ngIf="r.displayPath">{{ r.displayPath }}</span>
+                                    </span>
+                                </button>
+                            </div>
+                        </ng-container>
+                        <ng-template #sinResultados>
+                            <div class="topbar-search-empty">
+                                <i class="pi pi-search-minus" aria-hidden="true"></i>
+                                <span>Sin resultados para <strong>"{{ busqueda }}"</strong></span>
+                            </div>
+                        </ng-template>
+                    </ng-container>
+                    <ng-template #ayuda>
+                        <div class="topbar-search-hint">Escribí para buscar pantallas del sistema.</div>
+                    </ng-template>
+                </div>
+            </div>
+        </div>
+
+        <!-- Usuario -->
+        <div class="layout-topbar-actions-right">
+            <ul class="layout-topbar-items">
+                <li class="layout-topbar-item topbar-profile-item">
+                    <a class="layout-topbar-action topbar-user-trigger"
+                        (click)="appMain.onTopbarItemClick($event, 'profile')" pRipple>
+                        <span class="topbar-user-avatar">{{ iniciales }}</span>
+                        <span class="topbar-user-info">
+                            <span class="topbar-user-name">{{ nombreUsuario }}</span>
+                            <span class="topbar-user-role" *ngIf="rolPrincipal">{{ rolPrincipal }}</span>
+                        </span>
+                        <i class="pi pi-angle-down topbar-user-chevron"
+                            [class.rotated]="appMain.activeTopbarItem === 'profile'"></i>
+                    </a>
+                    <ul class="layout-topbar-action-panel topbar-profile-panel shadow-6"
+                        [@topbarActionPanelAnimation]="'visible'" *ngIf="appMain.activeTopbarItem === 'profile'">
+                        <li class="topbar-profile-header">
+                            <div class="topbar-profile-avatar-lg">{{ iniciales }}</div>
+                            <div class="topbar-profile-details">
+                                <span class="topbar-profile-fullname">{{ nombreUsuario }}</span>
+                                <span class="topbar-profile-username">{{ '@' + (sesion?.usuario?.username || '') }}</span>
+                                <span class="topbar-profile-institution">
+                                    <i class="pi pi-building mr-1"></i>{{ codigoEpsm || 'ANTSV' }}
+                                </span>
+                            </div>
+                        </li>
+                        <li class="px-3 pb-2 flex flex-wrap gap-1" *ngIf="roles.length > 1">
+                            <p-tag *ngFor="let rol of roles" [value]="rol" [rounded]="true" styleClass="text-xs"></p-tag>
+                        </li>
+                        <li class="topbar-profile-divider"></li>
+                        <li class="layout-topbar-action-item">
+                            <a class="flex flex-row align-items-center topbar-profile-action" (click)="cerrarSesion($event)" pRipple>
+                                <i class="pi pi-power-off topbar-action-icon topbar-action-danger"></i>
+                                <span>Cerrar sesión</span>
+                            </a>
+                        </li>
+                    </ul>
+                </li>
+            </ul>
+        </div>
+    </div>
+</div>

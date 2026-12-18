@@ -1,0 +1,1160 @@
+// ═══════════════════════════════════════════════════════════════════════════════
+// SISTEMA DE DISEÑO — ANTSV (heredado del template Ultima)
+//
+// Colores centralizados en app/shared/styles/_brand-tokens.scss:
+// cambiar ahi la paleta institucional y se actualiza todo el sitio.
+// ═══════════════════════════════════════════════════════════════════════════════
+
+@import './app/shared/styles/brand-tokens';
+
+// PrimeNG / Ultima — sincronizar acento primario con login
+:root {
+  --primary-color: #{$brand-teal};
+  --primary-color-text: #ffffff;
+}
+
+// ─── Calendar clear icon global (alineado con dropdown clear) ─────────────────
+.p-calendar-clear-icon {
+  color: rgba(0, 0, 0, 0.6) !important;
+  right: 10px !important;
+}
+
+// ─── AutoComplete clear icon global ───
+.p-autocomplete-clear-icon {
+  color: rgba(0, 0, 0, 0.6) !important;
+  right: 10px !important;
+}
+
+// ─── Topbar — claro, unificado (continuidad con login) ───────────────────────
+.layout-topbar,
+.layout-topbar-blue .layout-topbar,
+.layout-topbar-white .layout-topbar {
+  background: $topbar-bg !important;
+  color: $topbar-text !important;
+  border-bottom: 1px solid $topbar-border !important;
+  box-shadow: 0 1px 6px rgba(0, 22, 85, 0.06) !important;
+  position: relative;
+
+  &::after {
+    content: '';
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    height: 2px;
+    background: $topbar-accent-line;
+    opacity: 0.55;
+    pointer-events: none;
+  }
+}
+
+.layout-topbar-blue .layout-topbar .layout-topbar-left,
+.layout-topbar-white .layout-topbar .layout-topbar-left,
+.layout-topbar .layout-topbar-left {
+  background-color: $topbar-bg !important;
+}
+
+.layout-topbar-blue .layout-topbar a,
+.layout-topbar-white .layout-topbar a {
+  color: $topbar-text !important;
+}
+
+// Botón toggle menú
+.layout-menu-button,
+.layout-topbar-blue .layout-topbar .layout-topbar-left .layout-menu-button,
+.layout-topbar-white .layout-topbar .layout-topbar-left .layout-menu-button {
+  background: #f1f5f9 !important;
+  border: 1px solid rgba(0, 22, 85, 0.1) !important;
+  color: $brand-plum !important;
+  box-shadow: 0 1px 3px rgba(15, 23, 42, 0.06) !important;
+  transition: background 0.2s, border-color 0.2s !important;
+
+  &:hover {
+    background: $brand-plum-soft !important;
+    border-color: rgba($brand-plum, 0.2) !important;
+    color: $brand-plum-dark !important;
+  }
+}
+
+// Iconos de acciones
+.layout-topbar .pi-bell,
+.layout-topbar .layout-topbar-action .pi {
+  color: rgba($brand-navy-soft, 0.75) !important;
+}
+
+.layout-topbar .layout-topbar-action:hover .pi-bell {
+  color: $brand-teal !important;
+}
+
+.layout-topbar .p-overlay-badge .p-badge {
+  background: #ef4444 !important;
+  border: 2px solid $topbar-bg !important;
+}
+
+// Topbar compacto — logo en sidebar, migas + búsqueda centrada
+.layout-topbar-left--compact {
+  width: auto !important;
+  min-width: 3.5rem;
+  padding-left: 0.65rem !important;
+
+  .layout-topbar-logo {
+    display: none !important;
+  }
+
+  .layout-menu-button {
+    position: static !important;
+    left: auto !important;
+    margin: 0 !important;
+  }
+}
+
+.layout-topbar-right {
+  display: grid !important;
+  grid-template-columns: minmax(0, 1fr) minmax(220px, 420px) auto;
+  align-items: center;
+  gap: 0.75rem 1rem;
+  padding-left: 0.75rem !important;
+  padding-right: 0.5rem !important;
+}
+
+.layout-topbar-actions-left {
+  min-width: 0;
+  overflow: hidden;
+}
+
+.layout-topbar-center {
+  display: flex;
+  justify-content: center;
+  min-width: 0;
+}
+
+.topbar-global-search {
+  position: relative;
+  width: 100%;
+  max-width: 420px;
+
+  &--active .topbar-global-search__input {
+    border-color: rgba($brand-plum, 0.35);
+    background: #fff;
+    box-shadow: 0 0 0 3px rgba($brand-plum, 0.1);
+  }
+}
+
+.topbar-global-search__icon {
+  position: absolute;
+  left: 0.85rem;
+  top: 50%;
+  transform: translateY(-50%);
+  color: $text-muted;
+  font-size: 0.82rem;
+  pointer-events: none;
+}
+
+.topbar-global-search__input {
+  width: 100%;
+  height: 2.35rem;
+  border: 1px solid $border-light;
+  border-radius: 999px;
+  padding: 0 2.1rem 0 2.35rem;
+  font-size: 0.84rem;
+  color: $text-primary;
+  background: #f8fafc;
+  transition: border-color 0.2s, box-shadow 0.2s, background 0.2s;
+
+  &::placeholder {
+    color: $text-muted;
+  }
+
+  &:focus {
+    outline: none;
+    border-color: rgba($brand-plum, 0.35);
+    background: #fff;
+    box-shadow: 0 0 0 3px rgba($brand-plum, 0.1);
+  }
+}
+
+.topbar-global-search__clear {
+  position: absolute;
+  right: 0.45rem;
+  top: 50%;
+  transform: translateY(-50%);
+  width: 1.55rem;
+  height: 1.55rem;
+  border: 0;
+  border-radius: 50%;
+  background: transparent;
+  color: $text-muted;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  transition: background 0.15s, color 0.15s;
+
+  i {
+    font-size: 0.72rem;
+  }
+
+  &:hover {
+    background: $sidebar-hover;
+    color: $brand-plum-dark;
+  }
+}
+
+.topbar-search-panel {
+  position: absolute;
+  top: calc(100% + 0.45rem);
+  left: 0;
+  right: 0;
+  z-index: 1100;
+  max-height: min(420px, 58vh);
+  overflow-y: auto;
+  background: #fff;
+  border: 1px solid $border-light;
+  border-radius: $radius-md;
+  box-shadow: 0 12px 40px rgba(15, 23, 42, 0.12), 0 2px 8px rgba(15, 23, 42, 0.06);
+  padding: 0.35rem 0;
+
+  &::-webkit-scrollbar {
+    width: 5px;
+  }
+
+  &::-webkit-scrollbar-thumb {
+    background: #cbd5e1;
+    border-radius: 4px;
+  }
+}
+
+.topbar-search-panel__header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0.55rem 0.85rem 0.45rem;
+  font-size: 0.68rem;
+  font-weight: 700;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  color: $text-muted;
+  border-bottom: 1px solid $border-light;
+  margin-bottom: 0.25rem;
+}
+
+.topbar-search-panel__count {
+  background: $brand-plum-soft;
+  color: $brand-plum-dark;
+  border-radius: 999px;
+  padding: 0.1rem 0.45rem;
+  font-size: 0.62rem;
+}
+
+.topbar-search-group__header {
+  padding: 0.45rem 0.85rem 0.2rem;
+  font-size: 0.64rem;
+  font-weight: 700;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  color: $text-muted;
+}
+
+.topbar-search-item {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  width: 100%;
+  border: 0;
+  background: transparent;
+  text-align: left;
+  padding: 0.55rem 0.85rem;
+  cursor: pointer;
+  transition: background 0.15s ease;
+
+  &:hover {
+    background: $hover-bg;
+  }
+}
+
+.topbar-search-item__icon {
+  width: 2rem;
+  height: 2rem;
+  border-radius: $radius-sm;
+  background: $brand-plum-soft;
+  color: $brand-plum-dark;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+
+  i {
+    font-size: 0.82rem;
+  }
+}
+
+.topbar-search-item__body {
+  display: flex;
+  flex-direction: column;
+  gap: 0.12rem;
+  min-width: 0;
+  flex: 1;
+}
+
+.topbar-search-item__label {
+  display: block;
+  font-size: 0.84rem;
+  font-weight: 600;
+  color: $text-primary;
+  line-height: 1.25;
+}
+
+.topbar-search-item__path {
+  display: block;
+  font-size: 0.7rem;
+  color: $text-muted;
+  line-height: 1.25;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.menu-search-mark,
+.topbar-search-item__label .menu-search-mark {
+  background: rgba($brand-rose, 0.22);
+  color: $brand-plum-dark;
+  border-radius: 3px;
+  padding: 0 0.1rem;
+  font-weight: 700;
+}
+
+.topbar-search-empty,
+.topbar-search-hint {
+  padding: 1.1rem 0.85rem;
+  font-size: 0.8rem;
+  color: $text-muted;
+  text-align: center;
+  line-height: 1.4;
+}
+
+.topbar-search-empty {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.45rem;
+
+  i {
+    font-size: 1.25rem;
+    color: rgba($brand-plum, 0.45);
+  }
+}
+
+.layout-breadcrumb-container--topbar {
+  background: transparent !important;
+  border: 0 !important;
+  box-shadow: none !important;
+  backdrop-filter: none;
+  padding: 0 !important;
+  min-width: 0;
+}
+
+.layout-breadcrumb--topbar {
+  background: transparent !important;
+  border: 0 !important;
+  padding: 0 !important;
+
+  .p-breadcrumb-list {
+    flex-wrap: nowrap;
+  }
+
+  .p-menuitem-link,
+  .p-menuitem-text {
+    color: $brand-plum !important;
+    font-size: 0.8rem !important;
+    font-weight: 600 !important;
+  }
+
+  .p-breadcrumb-chevron,
+  .p-icon {
+    color: rgba($brand-plum, 0.45) !important;
+    width: 0.65rem !important;
+  }
+
+  .p-menuitem-link:hover .p-menuitem-text {
+    color: $brand-plum-dark !important;
+  }
+
+  .p-menuitem-icon {
+    color: $brand-plum !important;
+    font-size: 0.78rem !important;
+  }
+}
+
+// ─── Logo ────────────────────────────────────────────────────────────────────
+.topbar-logo-img {
+  height: 2.35rem;
+  border-radius: 4px;
+  object-fit: contain;
+  filter: none;
+}
+
+// ─── Topbar — chip usuario ────────────────────────────────────────────────────
+.topbar-user-trigger {
+  display: flex !important;
+  align-items: center;
+  gap: 8px;
+  padding: 4px 10px 4px 5px !important;
+  border-radius: 999px !important;
+  border: 1px solid rgba(0, 22, 85, 0.1) !important;
+  background: #f8fafc !important;
+  transition: background 0.18s ease, border-color 0.18s ease !important;
+
+  &:hover {
+    background: $brand-teal-light !important;
+    border-color: rgba($brand-teal, 0.22) !important;
+  }
+}
+
+.topbar-user-avatar {
+  width: 30px;
+  height: 30px;
+  border-radius: 50%;
+  background: $brand-plum;
+  border: none;
+  color: #fff;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 0.68rem;
+  font-weight: 700;
+  letter-spacing: 0.3px;
+  flex-shrink: 0;
+}
+
+.topbar-user-info {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  min-width: 0;
+  line-height: 1.2;
+}
+
+.topbar-user-name {
+  font-size: 0.78rem;
+  font-weight: 600;
+  color: $brand-navy-soft;
+  max-width: 160px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  text-transform: none;
+}
+
+.topbar-user-role {
+  font-size: 0.66rem;
+  font-weight: 500;
+  color: $text-muted;
+  max-width: 160px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.topbar-user-chevron {
+  font-size: 0.68rem;
+  color: rgba($brand-navy-soft, 0.45);
+  transition: transform 0.2s ease;
+  flex-shrink: 0;
+
+  &.rotated {
+    transform: rotate(180deg);
+  }
+}
+
+// ─── Dropdown de perfil ───────────────────────────────────────────────────────
+.topbar-profile-panel {
+  min-width: 272px !important;
+  border-radius: $radius-lg !important;
+  padding: 0 !important;
+  overflow: hidden;
+  border: 1px solid $border-light !important;
+  background: #fff !important;
+  box-shadow: 0 8px 32px rgba(0, 0, 0, 0.14), 0 2px 8px rgba(0, 0, 0, 0.08) !important;
+}
+
+.topbar-profile-header {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 16px;
+  background: linear-gradient(135deg, rgba($brand-sky, 0.2) 0%, #fff 70%);
+  border-bottom: 1px solid $topbar-border;
+}
+
+.topbar-profile-avatar-lg {
+  width: 42px;
+  height: 42px;
+  border-radius: 50%;
+  background: $brand-teal;
+  color: #fff;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 0.95rem;
+  font-weight: 700;
+  letter-spacing: 0.3px;
+  flex-shrink: 0;
+}
+
+.topbar-profile-details {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+
+.topbar-profile-fullname {
+  font-size: 0.88rem;
+  font-weight: 700;
+  color: $brand-navy-soft;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.topbar-profile-username {
+  font-size: 0.72rem;
+  color: $text-muted;
+}
+
+.topbar-profile-institution {
+  font-size: 0.7rem;
+  color: $brand-teal-dark;
+  font-weight: 500;
+  display: flex;
+  align-items: center;
+  margin-top: 3px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.topbar-profile-divider {
+  height: 1px;
+  background: $border-light;
+  margin: 0;
+  padding: 0 !important;
+  list-style: none;
+}
+
+.topbar-profile-action {
+  padding: 11px 16px !important;
+  gap: 10px;
+  color: $text-primary;
+  font-size: 0.85rem;
+  transition: background 0.15s;
+  text-decoration: none;
+  display: flex;
+  align-items: center;
+
+  &:hover {
+    background: $hover-bg;
+  }
+}
+
+.topbar-action-icon {
+  font-size: 0.82rem;
+  width: 18px;
+  text-align: center;
+}
+
+.topbar-action-danger {
+  color: #dc2626;
+}
+
+// ─── Panel de notificaciones ──────────────────────────────────────────────────
+.topbar-notifications-panel {
+  min-width: 340px !important;
+  max-height: 480px;
+  overflow-y: auto;
+  border-radius: $radius-lg !important;
+  padding: 0 !important;
+  border: 1px solid $border-light;
+  background: #fff;
+
+  &::-webkit-scrollbar {
+    width: 4px;
+  }
+
+  &::-webkit-scrollbar-track {
+    background: transparent;
+  }
+
+  &::-webkit-scrollbar-thumb {
+    background: #cbd5e1;
+    border-radius: 4px;
+  }
+}
+
+.topbar-panel-header {
+  display: flex !important;
+  align-items: center;
+  justify-content: space-between;
+  padding: 14px 16px 12px !important;
+  border-bottom: 1px solid $border-light;
+  background: #f8fafc;
+  list-style: none;
+}
+
+.topbar-panel-title {
+  font-size: 0.87rem;
+  font-weight: 700;
+  color: $brand-navy-soft !important;
+  display: flex;
+  align-items: center;
+
+  i {
+    color: $brand-teal !important;
+  }
+}
+
+.topbar-badge-count {
+  background: #FFA726;
+  color: #fff;
+  font-size: 0.7rem;
+  font-weight: 700;
+  padding: 2px 7px;
+  border-radius: 20px;
+  line-height: 1.4;
+}
+
+.topbar-panel-empty {
+  display: flex !important;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  padding: 32px 16px !important;
+  color: $text-muted;
+  font-size: 0.83rem;
+  list-style: none;
+}
+
+.topbar-empty-icon {
+  font-size: 2rem;
+  color: $brand-teal;
+  opacity: 0.65;
+}
+
+.topbar-notification-item {
+  border-bottom: 1px solid $border-light;
+  transition: background 0.15s;
+
+  &:last-of-type {
+    border-bottom: none;
+  }
+
+  .gap-3 {
+    gap: 12px;
+  }
+}
+
+.topbar-notif-icon-wrap {
+  width: 34px;
+  height: 34px;
+  border-radius: $radius-md;
+  background: $active-bg;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+
+  i {
+    font-size: 0.85rem;
+    color: $accent-text;
+  }
+}
+
+.topbar-notif-title {
+  font-size: 0.82rem;
+  font-weight: 600;
+  color: $text-primary;
+  line-height: 1.4;
+}
+
+.topbar-notif-date {
+  font-size: 0.72rem;
+  color: $text-muted;
+  margin-top: 2px;
+}
+
+.topbar-notif-action {
+  flex-shrink: 0;
+  align-self: center;
+}
+
+.topbar-panel-footer {
+  padding: 8px 12px !important;
+  border-top: 1px solid $border-light;
+  background: $hover-bg;
+  list-style: none;
+}
+
+// ─── Sidebar claro — acento en item activo ───────────────────────
+.layout-menu-light .menu-wrapper,
+.menu-wrapper {
+  background: $sidebar-bg !important;
+  border-right: 1px solid $sidebar-border !important;
+  box-shadow: 1px 0 0 rgba(15, 23, 42, 0.04) !important;
+}
+
+.layout-menu li.layout-root-menuitem {
+  background: transparent !important;
+
+  &.active-menuitem {
+    background: transparent !important;
+  }
+
+  >div {
+    background: transparent !important;
+    padding: 1.1rem 1rem 0.3rem !important;
+    margin: 0 !important;
+    border: none !important;
+  }
+
+  >div .layout-menuitem-text {
+    color: $sidebar-text-muted !important;
+    font-size: 0.64rem !important;
+    font-weight: 700 !important;
+    letter-spacing: 0.08em !important;
+  }
+}
+
+.layout-menu>li:not(:first-child).layout-root-menuitem>div {
+  border-top: 1px solid $sidebar-border !important;
+  padding-top: 1rem !important;
+}
+
+.layout-menu li a {
+  border-radius: $radius-sm !important;
+  margin: 1px 8px !important;
+  padding: 0.62rem 0.85rem !important;
+  color: $sidebar-text !important;
+  font-size: 0.84rem !important;
+  transition: background 0.15s ease, color 0.15s ease !important;
+  border-left: 3px solid transparent !important;
+
+  i {
+    color: $sidebar-text !important;
+    font-size: 0.88rem !important;
+  }
+
+  &:hover {
+    background: $sidebar-hover !important;
+    color: $sidebar-active-text !important;
+
+    i {
+      color: $sidebar-active-text !important;
+    }
+  }
+}
+
+.layout-menu li .active-menuitem-routerlink {
+  background: $sidebar-active-bg !important;
+  color: $sidebar-active-text !important;
+  font-weight: 600 !important;
+  border-left: 3px solid $sidebar-active-border !important;
+  padding-left: calc(0.85rem - 3px) !important;
+  border-radius: 0 $radius-sm $radius-sm 0 !important;
+  box-shadow: none !important;
+
+  i {
+    color: $sidebar-active-text !important;
+  }
+
+  &:hover {
+    background: darken($brand-plum-soft, 2%) !important;
+    color: $sidebar-active-text !important;
+  }
+}
+
+.layout-menu li.active-menuitem>a:not(.active-menuitem-routerlink) {
+  background: rgba($brand-plum, 0.04) !important;
+  color: $sidebar-active-text !important;
+  font-weight: 600 !important;
+
+  i {
+    color: $sidebar-active-text !important;
+  }
+}
+
+.layout-menu-container {
+  display: flex;
+  flex-direction: column;
+  min-height: calc(100vh - 4rem);
+  overflow: visible !important;
+}
+
+// Scrollbar del sidebar
+.menu-wrapper::-webkit-scrollbar {
+  width: 4px;
+}
+
+.menu-wrapper::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+.menu-wrapper::-webkit-scrollbar-thumb {
+  background: #cbd5e1;
+  border-radius: 4px;
+}
+
+.menu-wrapper {
+  overflow-y: auto !important;
+}
+
+// ─── Fondo del área de contenido — ambiente suave (mockup) ───────────────────
+.layout-main {
+  background:
+    radial-gradient(ellipse 85% 55% at 100% 0%, rgba($brand-sky, 0.38) 0%, transparent 58%),
+    radial-gradient(ellipse 70% 45% at 0% 100%, rgba($brand-plum-soft, 0.55) 0%, transparent 52%),
+    radial-gradient(ellipse 50% 35% at 55% 40%, rgba($brand-warm, 0.22) 0%, transparent 70%),
+    linear-gradient(180deg, #f8fafc 0%, $brand-surface 100%) !important;
+}
+
+.layout-content {
+  background: transparent !important;
+}
+
+.layout-breadcrumb-container:not(.layout-breadcrumb-container--topbar) {
+  background: rgba(255, 255, 255, 0.92) !important;
+  border-bottom: 1px solid $sidebar-border !important;
+  box-shadow: $shadow-soft !important;
+  backdrop-filter: blur(6px);
+}
+
+@media (max-width: 991px) {
+  .layout-topbar-right {
+    grid-template-columns: 1fr auto !important;
+  }
+
+  .layout-topbar-center {
+    display: none;
+  }
+
+  .layout-topbar-actions-left {
+    display: none;
+  }
+}
+
+.layout-content .card {
+  border: 1px solid $border-light !important;
+  border-radius: $radius-md !important;
+  box-shadow: $shadow-soft !important;
+  background: #fff !important;
+}
+
+// Botones primarios alineados al teal del login
+.p-button.p-button-primary,
+.p-splitbutton.p-button-primary>.p-button {
+  background: $brand-teal !important;
+  border-color: $brand-teal !important;
+  color: #fff !important;
+  box-shadow: none !important;
+
+  &:enabled:hover,
+  &:enabled:active {
+    background: $brand-teal-dark !important;
+    border-color: $brand-teal-dark !important;
+    color: #fff !important;
+  }
+
+  &.p-button-raised {
+    box-shadow: none !important;
+  }
+}
+
+// Botones "Agregar" (icon pi-plus) en toolbars — color primario (evita indigo del tema Ultima)
+$p-toolbar-button-exclude: '.p-button-success, .p-button-warning, .p-button-danger, .p-button-info, .p-button-help, .p-button-secondary, .p-button-outlined, .p-button-text';
+
+.p-toolbar {
+
+  .p-button:has(.pi-plus):not(#{$p-toolbar-button-exclude}),
+  .p-splitbutton:has(.pi-plus)>.p-button {
+    background: $brand-teal !important;
+    border-color: $brand-teal !important;
+    color: #fff !important;
+
+    &:enabled:hover,
+    &:enabled:active {
+      background: $brand-teal-dark !important;
+      border-color: $brand-teal-dark !important;
+      color: #fff !important;
+    }
+  }
+}
+
+.p-button.p-button-outlined.p-button-info {
+  color: $brand-teal !important;
+  border-color: rgba(0, 151, 167, 0.45) !important;
+
+  &:enabled:hover {
+    background: $hover-bg !important;
+  }
+}
+
+// ─── Inline menu — card de usuario en el sidebar ──────────────────────────────
+.layout-inline-menu {
+  border-bottom: 1px solid $sidebar-border !important;
+  background: #fff !important;
+}
+
+.inline-menu-trigger {
+  margin: 6px 8px 0 !important;
+  padding: 10px 10px 12px !important;
+  border-radius: $radius-md $radius-md 0 0 !important;
+  transition: background 0.15s ease !important;
+
+  &:hover {
+    background: $hover-bg !important;
+  }
+}
+
+.inline-menu-avatar {
+  width: 34px;
+  height: 34px;
+  border-radius: 50%;
+  background: $brand-teal;
+  color: #fff;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 0.72rem;
+  font-weight: 800;
+  letter-spacing: 0.3px;
+  flex-shrink: 0;
+  box-shadow: 0 1px 4px rgba(0, 22, 85, 0.22);
+}
+
+.inline-menu-user-info {
+  overflow: hidden;
+  min-width: 0;
+}
+
+.inline-menu-name {
+  font-size: 0.83rem;
+  font-weight: 700;
+  color: $text-primary;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  line-height: 1.3;
+}
+
+.inline-menu-username {
+  font-size: 0.72rem;
+  color: $text-muted;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  line-height: 1.3;
+}
+
+.layout-inline-menu-icon {
+  color: $text-muted !important;
+}
+
+.inline-menu-action {
+  gap: 10px;
+  padding: 9px 16px !important;
+  font-size: 0.84rem;
+  color: $text-primary;
+  transition: background 0.15s, color 0.15s;
+  border-radius: $radius-sm;
+  text-decoration: none;
+  display: flex;
+  align-items: center;
+
+  &:hover {
+    background: $hover-bg !important;
+    color: $accent-text !important;
+
+    .inline-menu-action-icon {
+      color: $accent !important;
+    }
+  }
+}
+
+.inline-menu-action-danger {
+  &:hover {
+    background: #FEF2F2 !important;
+    color: #dc2626 !important;
+
+    .inline-menu-action-icon {
+      color: #dc2626 !important;
+    }
+  }
+}
+
+.inline-menu-action-icon {
+  font-size: 0.85rem;
+  width: 16px;
+  text-align: center;
+  color: $text-secondary;
+  transition: color 0.15s;
+}
+
+.layout-inline-menu-action-panel {
+  background: $hover-bg !important;
+  border-top: 1px solid $sidebar-border !important;
+  padding: 4px 8px 8px !important;
+}
+
+// ─── Densidad global ─────────────────────────────────────────────────────────
+// El layout base usa 14px; 13px gana espacio en tablas y formularios sin perder legibilidad.
+html {
+  font-size: 12px;
+}
+
+// Scroll horizontal cuando una tabla tiene más columnas que el ancho disponible.
+.p-datatable-resizable>.p-datatable-wrapper {
+  overflow-x: auto;
+}
+
+// ─── Estilos generales de la app ──────────────────────────────────────────────
+.error,
+.invalid {
+  color: red;
+}
+
+.p-datatable .p-datatable-tbody>tr>td {
+  padding: 3px 5px !important;
+}
+
+// ─── Dropdowns con clear icon — texto truncado, icono sin superponerse ────────
+.p-dropdown {
+  .p-dropdown-label {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  .p-dropdown-clear-icon {
+    position: relative;
+    right: auto;
+    top: auto;
+    margin-top: 0;
+    margin-left: 0.35rem;
+    align-self: center;
+    line-height: 1;
+    height: auto;
+  }
+}
+
+.view-detail {
+  background-color: $brand-teal !important;
+  color: white !important;
+
+  &:hover {
+    background-color: $brand-teal-dark !important;
+  }
+}
+
+.info-requerid {
+  color: darkred;
+  font-size: 11px;
+}
+
+// ─── Botones estándar de formularios (Guardar / Cancelar) ─────────────────────
+.custom-height-btn {
+  min-height: 2.5rem;
+  padding-left: 1.25rem;
+  padding-right: 1.25rem;
+  width: auto !important;
+  flex: 0 0 auto;
+}
+
+// Botones "Guardar" (icon pi-check) en footers de formulario — color primario
+$form-footer-button-exclude: '.p-button-outlined, .p-button-text, .p-button-secondary, .p-button-success, .p-button-warning, .p-button-danger, .p-button-info';
+
+.form-dialog-footer,
+.legajo-form-footer,
+.p-dialog-footer {
+  .p-button:has(.pi-check):not(#{$form-footer-button-exclude}) {
+    background: $brand-teal !important;
+    border-color: $brand-teal !important;
+    color: #fff !important;
+    box-shadow: none !important;
+
+    &:enabled:hover,
+    &:enabled:active {
+      background: $brand-teal-dark !important;
+      border-color: $brand-teal-dark !important;
+      color: #fff !important;
+    }
+
+    &:disabled {
+      background: #d3d3d3 !important;
+      border-color: #d3d3d3 !important;
+      color: #9e9e9e !important;
+      opacity: 1;
+      cursor: not-allowed;
+    }
+  }
+}
+
+.form-dialog-footer {
+  display: flex;
+  flex-direction: row;
+  justify-content: flex-end;
+  align-items: center;
+  flex-wrap: nowrap;
+  gap: 0.5rem;
+  margin-top: 1.25rem;
+  padding: 0.75rem 0.5rem 0.25rem;
+  border-top: 1px solid #e7eaf6;
+
+  .p-button,
+  button.p-button {
+    width: auto !important;
+    flex: 0 0 auto;
+  }
+
+  &__message {
+    flex: 1 1 auto;
+    margin-right: auto;
+    margin-bottom: 0;
+  }
+
+  &__actions {
+    display: flex;
+    flex-direction: row;
+    flex-wrap: nowrap;
+    align-items: center;
+    justify-content: flex-end;
+    gap: 0.5rem;
+    flex: 0 0 auto;
+
+    .p-button,
+    button.p-button {
+      width: auto !important;
+    }
+  }
+}
+
+// p-fluid en diálogos fuerza width:100% en botones; excluir footer de formularios
+.p-fluid .form-dialog-footer .p-button,
+.p-dialog .form-dialog-footer .p-button,
+.p-dialog-footer .form-dialog-footer .p-button {
+  width: auto !important;
+}
+
+
+// ─── Action buttons grid — mantiene íconos alineados en columnas de acciones ─
+.action-buttons-wrapper {
+  display: grid;
+  grid-template-columns: repeat(4, 2.5rem);
+  gap: 0.25rem;
+  justify-content: center;
+}
+
+.action-btn-cell {
+  display: inline-flex;
+  justify-content: center;
+  align-items: center;
+}

@@ -1,0 +1,238 @@
+<div class="grid" *ngIf="sesion.puedeVerLog">
+    <div class="col-12">
+        <div class="card psf-pantalla">
+            <p-toast key="psf"></p-toast>
+
+            <p-toolbar styleClass="mb-3">
+                <ng-template pTemplate="left">
+                    <div>
+                        <h5 class="m-0">Log de transmisiones</h5>
+                        <small class="text-600">Intentos de transmisión de resultados psicofísicos, exitosos y fallidos</small>
+                    </div>
+                </ng-template>
+                <ng-template pTemplate="right">
+                    <p-tag *ngIf="epsmPropia" icon="pi pi-building" severity="info" styleClass="mr-2"
+                        [value]="epsmPropia" pTooltip="Solo se muestran los intentos de su empresa"
+                        tooltipPosition="left"></p-tag>
+                    <button pButton type="button" label="Exportar" icon="pi pi-file-excel"
+                        class="p-button-success p-button-outlined" [loading]="exportando"
+                        [disabled]="cargando || !totalRegistros" (click)="exportar()"></button>
+                </ng-template>
+            </p-toolbar>
+
+            <!-- ============== Filtros ============== -->
+            <form [formGroup]="filtrosForm" (ngSubmit)="buscar()" class="psf-filtros">
+                <div class="formgrid grid p-fluid">
+                    <div class="field col-12 md:col-6 lg:col-2" *ngIf="!sesion.estaAcotadoAEpsm">
+                        <label for="f-epsm">EPSM</label>
+                        <input pInputText id="f-epsm" formControlName="codigoEpsm" placeholder="Ej. EPSM-0012">
+                    </div>
+                    <div class="field col-12 md:col-6 lg:col-2">
+                        <label for="f-equipo">Equipo (RNME)</label>
+                        <input pInputText id="f-equipo" formControlName="codigoEquipoRnme" placeholder="Ej. RNME-EQ-00345">
+                    </div>
+                    <div class="field col-12 md:col-4 lg:col-2">
+                        <label for="f-resultado">Resultado</label>
+                        <p-dropdown inputId="f-resultado" [options]="opcionesResultado" formControlName="exito"
+                            optionLabel="label" optionValue="value" appendTo="body"></p-dropdown>
+                    </div>
+                    <div class="field col-6 md:col-4 lg:col-2">
+                        <label for="f-desde">Desde</label>
+                        <p-calendar inputId="f-desde" formControlName="fechaDesde" dateFormat="dd/mm/yy"
+                            [showIcon]="true" [showButtonBar]="true" [maxDate]="hoy" appendTo="body"></p-calendar>
+                    </div>
+                    <div class="field col-6 md:col-4 lg:col-2">
+                        <label for="f-hasta">Hasta</label>
+                        <p-calendar inputId="f-hasta" formControlName="fechaHasta" dateFormat="dd/mm/yy"
+                            [showIcon]="true" [showButtonBar]="true" [maxDate]="hoy" appendTo="body"></p-calendar>
+                    </div>
+                    <div class="field col-12 lg:col-2 flex align-items-end gap-2">
+                        <button pButton type="submit" label="Buscar" icon="pi pi-search" [disabled]="cargando"></button>
+                        <button pButton type="button" icon="pi pi-filter-slash" class="p-button-outlined w-auto"
+                            pTooltip="Limpiar filtros" tooltipPosition="top" (click)="limpiar()"></button>
+                    </div>
+                </div>
+            </form>
+
+            <div class="psf-atajos">
+                <span class="text-600 text-sm">Ver:</span>
+                <button type="button" class="psf-chip" [class.psf-chip--activo]="filtrosForm.value.exito === null"
+                    (click)="filtrarPorResultado(null)">Todas</button>
+                <button type="button" class="psf-chip psf-chip--ok"
+                    [class.psf-chip--activo]="filtrosForm.value.exito === 'true'"
+                    (click)="filtrarPorResultado('true')"><i class="pi pi-check"></i> Exitosas</button>
+                <button type="button" class="psf-chip psf-chip--error"
+                    [class.psf-chip--activo]="filtrosForm.value.exito === 'false'"
+                    (click)="filtrarPorResultado('false')"><i class="pi pi-times"></i> Fallidas</button>
+            </div>
+
+            <!-- ============== Tabla ============== -->
+            <p-table #tabla [value]="registros" dataKey="id" [lazy]="true" (onLazyLoad)="cargar($event)"
+                [paginator]="true" [rows]="filasPorPagina" [rowsPerPageOptions]="[10, 20, 50, 100]"
+                [totalRecords]="totalRegistros" [loading]="cargando" sortField="fechaHora" [sortOrder]="-1"
+                [rowHover]="true" responsiveLayout="stack" [breakpoint]="'960px'"
+                styleClass="p-datatable-sm psf-tabla" currentPageReportTemplate="{first} a {last} de {totalRecords}"
+                [showCurrentPageReport]="true">
+
+                <ng-template pTemplate="header">
+                    <tr>
+                        <th pSortableColumn="fechaHora" style="width: 10rem">Fecha y hora <p-sortIcon field="fechaHora"></p-sortIcon></th>
+                        <th pSortableColumn="codigoEpsm">EPSM <p-sortIcon field="codigoEpsm"></p-sortIcon></th>
+                        <th pSortableColumn="codigoEquipoRnme">Equipo <p-sortIcon field="codigoEquipoRnme"></p-sortIcon></th>
+                        <th>Examen</th>
+                        <th pSortableColumn="exito" class="text-center">Validación <p-sortIcon field="exito"></p-sortIcon></th>
+                        <th style="min-width: 16rem">Respuesta emitida</th>
+                        <th pSortableColumn="usuario">Usuario <p-sortIcon field="usuario"></p-sortIcon></th>
+                        <th pSortableColumn="duracionMs" class="text-right">Duración <p-sortIcon field="duracionMs"></p-sortIcon></th>
+                        <th class="text-center" style="width: 7.5rem">Acciones</th>
+                    </tr>
+                </ng-template>
+
+                <ng-template pTemplate="body" let-r>
+                    <tr [class.psf-fila-error]="!r.exito">
+                        <td>
+                            <span class="p-column-title">Fecha y hora</span>
+                            <div>{{ r.fechaHora | date:'dd/MM/yyyy' }}</div>
+                            <small class="text-600">{{ r.fechaHora | date:'HH:mm:ss' }}</small>
+                        </td>
+                        <td><span class="p-column-title">EPSM</span>{{ r.codigoEpsm | psfVacio }}</td>
+                        <td><span class="p-column-title">Equipo</span>{{ r.codigoEquipoRnme | psfVacio }}</td>
+                        <td><span class="p-column-title">Examen</span><span class="font-mono text-sm">{{ r.codigoExamen | psfVacio }}</span></td>
+                        <td class="text-center">
+                            <span class="p-column-title">Validación</span>
+                            <div class="flex flex-column align-items-center gap-1">
+                                <p-tag [value]="r.exito | psfEtiqueta:'transmision'"
+                                    [severity]="r.exito | psfSeveridad:'transmision'"
+                                    [icon]="r.exito ? 'pi pi-check' : 'pi pi-times'"></p-tag>
+                                <small class="psf-http" [ngClass]="'psf-http--' + (r.estadoHttp | psfSeveridad:'http')">
+                                    HTTP {{ r.estadoHttp }}<ng-container *ngIf="r.codigoError"> · {{ r.codigoError }}</ng-container>
+                                </small>
+                            </div>
+                        </td>
+                        <td>
+                            <span class="p-column-title">Respuesta emitida</span>
+                            <span class="psf-mensaje" [pTooltip]="r.mensaje" tooltipPosition="top"
+                                [tooltipOptions]="{ tooltipStyleClass: 'psf-tooltip-ancho' }">{{ r.mensaje | psfVacio }}</span>
+                        </td>
+                        <td><span class="p-column-title">Usuario</span>{{ r.usuario | psfVacio }}</td>
+                        <td class="text-right">
+                            <span class="p-column-title">Duración</span>
+                            {{ r.duracionMs !== null && r.duracionMs !== undefined ? (r.duracionMs | number) + ' ms' : '—' }}
+                        </td>
+                        <td class="text-center white-space-nowrap">
+                            <span class="p-column-title">Acciones</span>
+                            <button pButton type="button" icon="pi pi-eye" class="p-button-rounded p-button-text"
+                                pTooltip="Ver detalle" tooltipPosition="left" (click)="verDetalle(r)"></button>
+                            <button pButton type="button" icon="pi pi-id-card"
+                                class="p-button-rounded p-button-text p-button-success"
+                                *ngIf="r.resultadoId && sesion.puedeVerResultados" pTooltip="Ver registro generado"
+                                tooltipPosition="left" (click)="verResultado(r.resultadoId)"></button>
+                        </td>
+                    </tr>
+                </ng-template>
+
+                <ng-template pTemplate="emptymessage">
+                    <tr>
+                        <td colspan="9" class="text-center p-4">
+                            <i class="pi pi-inbox text-3xl text-400 block mb-2"></i>
+                            No hay intentos de transmisión para los filtros seleccionados.
+                        </td>
+                    </tr>
+                </ng-template>
+
+                <ng-template pTemplate="paginatorleft">
+                    <span class="font-semibold">Total: {{ totalRegistros | number }}</span>
+                </ng-template>
+            </p-table>
+
+            <!-- ============== Detalle del intento ============== -->
+            <p-dialog [(visible)]="mostrarDetalle" [modal]="true" [draggable]="false" appendTo="body"
+                [style]="{ width: '52rem' }" [breakpoints]="{ '960px': '95vw' }"
+                [contentStyle]="{ 'max-height': '75vh', overflow: 'auto' }">
+
+                <ng-template pTemplate="header">
+                    <div class="flex align-items-center gap-2" *ngIf="seleccionado as s">
+                        <i class="pi text-xl" [ngClass]="s.exito ? 'pi-check-circle text-green-500' : 'pi-times-circle text-red-500'"></i>
+                        <span class="font-bold text-xl">Intento de transmisión #{{ s.id }}</span>
+                    </div>
+                </ng-template>
+
+                <div *ngIf="seleccionado as s">
+                    <section class="psf-seccion">
+                        <h4 class="psf-seccion__titulo"><i class="pi pi-verified"></i> Resultado de la validación</h4>
+                        <div class="grid">
+                            <div class="col-6 md:col-3 psf-campo">
+                                <label>Resultado</label>
+                                <span><p-tag [value]="s.exito | psfEtiqueta:'transmision'"
+                                        [severity]="s.exito | psfSeveridad:'transmision'"></p-tag></span>
+                            </div>
+                            <div class="col-6 md:col-3 psf-campo">
+                                <label>Estado HTTP</label>
+                                <span><p-tag [value]="'' + s.estadoHttp"
+                                        [severity]="s.estadoHttp | psfSeveridad:'http'"></p-tag></span>
+                            </div>
+                            <div class="col-6 md:col-3 psf-campo">
+                                <label>Código de error</label><span>{{ s.codigoError | psfVacio }}</span>
+                            </div>
+                            <div class="col-6 md:col-3 psf-campo">
+                                <label>Registro generado</label>
+                                <span>
+                                    <a *ngIf="s.resultadoId && sesion.puedeVerResultados; else sinRegistro"
+                                        class="cursor-pointer" (click)="verResultado(s.resultadoId)">
+                                        Nº {{ s.resultadoId }} <i class="pi pi-external-link text-xs"></i>
+                                    </a>
+                                    <ng-template #sinRegistro>{{ s.resultadoId ? ('Nº ' + s.resultadoId) : '—' }}</ng-template>
+                                </span>
+                            </div>
+                            <div class="col-12 psf-campo">
+                                <label>Respuesta emitida a la EPSM</label>
+                                <pre class="psf-pre">{{ s.mensaje || '—' }}</pre>
+                            </div>
+                        </div>
+                    </section>
+
+                    <section class="psf-seccion">
+                        <h4 class="psf-seccion__titulo"><i class="pi pi-send"></i> Transmisión</h4>
+                        <div class="grid">
+                            <div class="col-6 md:col-4 psf-campo">
+                                <label>Fecha y hora</label><span>{{ s.fechaHora | date:'dd/MM/yyyy HH:mm:ss' }}</span>
+                            </div>
+                            <div class="col-6 md:col-4 psf-campo"><label>EPSM</label><span>{{ s.codigoEpsm | psfVacio }}</span></div>
+                            <div class="col-6 md:col-4 psf-campo">
+                                <label>Equipo (RNME)</label><span>{{ s.codigoEquipoRnme | psfVacio }}</span>
+                            </div>
+                            <div class="col-6 md:col-4 psf-campo">
+                                <label>Código de examen</label><span class="font-mono">{{ s.codigoExamen | psfVacio }}</span>
+                            </div>
+                            <div class="col-6 md:col-4 psf-campo"><label>Usuario</label><span>{{ s.usuario | psfVacio }}</span></div>
+                            <div class="col-6 md:col-4 psf-campo"><label>IP de origen</label><span>{{ s.ipOrigen | psfVacio }}</span></div>
+                            <div class="col-6 md:col-4 psf-campo">
+                                <label>Tamaño del payload</label><span>{{ s.tamanioPayloadBytes | psfBytes }}</span>
+                            </div>
+                            <div class="col-6 md:col-4 psf-campo">
+                                <label>Duración</label>
+                                <span>{{ s.duracionMs !== null && s.duracionMs !== undefined ? (s.duracionMs | number) + ' ms' : '—' }}</span>
+                            </div>
+                            <div class="col-12 psf-campo">
+                                <label>Hash SHA-256 del payload</label>
+                                <span class="font-mono text-sm word-break-all">{{ s.hashPayload | psfVacio }}</span>
+                            </div>
+                        </div>
+                    </section>
+                </div>
+
+                <ng-template pTemplate="footer">
+                    <button pButton type="button" label="Cerrar" icon="pi pi-times" class="p-button-outlined"
+                        (click)="mostrarDetalle = false"></button>
+                </ng-template>
+            </p-dialog>
+
+            <app-resultado-psicofisico-detalle [resultadoId]="resultadoAbierto"
+                [(visible)]="mostrarResultado"></app-resultado-psicofisico-detalle>
+        </div>
+    </div>
+</div>
+
+<div class="card" *ngIf="!sesion.puedeVerLog">
+    <p-message severity="warn" text="No cuenta con permisos para consultar el log de transmisiones."></p-message>
+</div>

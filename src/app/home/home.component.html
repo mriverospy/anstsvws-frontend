@@ -1,0 +1,31 @@
+<div class="grid">
+    <div class="col-12">
+        <div class="card home-bienvenida">
+            <div>
+                <h2 class="m-0">{{ saludo }}{{ nombre ? ', ' + nombre : '' }}</h2>
+                <p class="text-600 mt-2 mb-0">
+                    Sistema de la Agencia Nacional de Tránsito y Seguridad Vial
+                </p>
+            </div>
+            <p-tag *ngIf="codigoEpsm" icon="pi pi-building" severity="info" [value]="codigoEpsm"></p-tag>
+        </div>
+    </div>
+
+    <div class="col-12 md:col-6 xl:col-4" *ngFor="let a of accesos">
+        <a class="card home-acceso" [routerLink]="a.ruta" [ngClass]="'home-acceso--' + a.color">
+            <span class="home-acceso__icono"><i [class]="a.icono"></i></span>
+            <span class="home-acceso__cuerpo">
+                <span class="home-acceso__titulo">{{ a.titulo }}</span>
+                <span class="home-acceso__descripcion">{{ a.descripcion }}</span>
+            </span>
+            <i class="pi pi-arrow-right home-acceso__flecha"></i>
+        </a>
+    </div>
+
+    <div class="col-12" *ngIf="!accesos.length">
+        <div class="card">
+            <p-message severity="info" styleClass="w-full"
+                text="Su usuario todavía no tiene pantallas habilitadas. Solicite al administrador la asignación de un perfil."></p-message>
+        </div>
+    </div>
+</div>

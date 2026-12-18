@@ -1,0 +1,371 @@
+@import './shared/styles/brand-tokens';
+
+:host {
+    display: flex;
+    flex-direction: column;
+    flex: 1;
+    min-height: 0;
+}
+
+:host ::ng-deep .menu-home-item {
+    margin: 0.35rem 0 0.5rem;
+    padding-bottom: 0.45rem;
+    border-bottom: 1px solid $sidebar-border;
+
+    > a {
+        font-weight: 600;
+    }
+
+    &.layout-root-menuitem > a {
+        display: flex !important;
+    }
+}
+
+:host ::ng-deep ul li .active-menuitem {
+    background: transparent;
+
+    > a {
+        background: $sidebar-active-bg !important;
+        color: $sidebar-active-text !important;
+        font-weight: 600 !important;
+        border-left: 3px solid $sidebar-active-border !important;
+        border-radius: 0 $radius-sm $radius-sm 0 !important;
+
+        i { color: $sidebar-active-text !important; }
+    }
+
+    ul li a {
+        color: $sidebar-text !important;
+
+        i { color: $sidebar-text !important; }
+
+        &.active-menuitem-routerlink {
+            background: $sidebar-active-bg !important;
+            color: $sidebar-active-text !important;
+            border-left: 3px solid $sidebar-active-border !important;
+            border-radius: 0 $radius-sm $radius-sm 0 !important;
+
+            i { color: $sidebar-active-text !important; }
+        }
+    }
+}
+
+:host ::ng-deep .menu-brand-header {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 1rem 1rem 0.85rem;
+    border-bottom: 1px solid $sidebar-border;
+    background: #fff;
+    text-decoration: none;
+    transition: background 0.15s ease;
+
+    &:hover {
+        background: $sidebar-bg;
+    }
+}
+
+:host ::ng-deep .menu-brand-header__logo {
+    width: auto;
+    height: 2.85rem;
+    max-width: 11.5rem;
+    object-fit: contain;
+    display: block;
+    filter: none;
+}
+
+:host ::ng-deep .menu-search-container {
+    position: sticky;
+    top: 0;
+    z-index: 10;
+    background: $sidebar-bg;
+    padding: 0.65rem 0.75rem 0.55rem;
+    border-bottom: 1px solid $sidebar-border;
+}
+
+@media (min-width: 992px) {
+    :host ::ng-deep .menu-search-container--sidebar {
+        display: none;
+    }
+}
+
+:host ::ng-deep .menu-search-icon {
+    position: absolute;
+    left: 0.72rem;
+    color: $sidebar-text-muted;
+    font-size: 0.75rem;
+    pointer-events: none;
+    z-index: 1;
+}
+
+:host ::ng-deep .menu-search-input {
+    width: 100%;
+    border: 1px solid $sidebar-border;
+    border-radius: $radius-sm;
+    padding: 0.55rem 0.75rem 0.55rem 2.1rem;
+    font-size: 0.83rem;
+    color: $sidebar-text;
+    background: #fff;
+    transition: border-color 0.2s, box-shadow 0.2s;
+
+    &::placeholder {
+        color: $sidebar-text-muted;
+        font-size: 0.8rem;
+    }
+
+    &:focus {
+        outline: none;
+        border-color: rgba($brand-plum, 0.35);
+        box-shadow: 0 0 0 3px rgba($brand-plum, 0.1);
+    }
+}
+
+:host ::ng-deep .menu-search-wrapper {
+    position: relative;
+}
+
+@media (min-width: 992px) {
+    :host ::ng-deep .menu-search-results {
+        display: none !important;
+    }
+}
+
+@media (max-width: 991px) {
+    :host ::ng-deep .layout-menu--hidden-by-search {
+        display: none !important;
+    }
+}
+
+:host ::ng-deep .menu-search-results {
+    flex: 1;
+    min-height: 0;
+    overflow-y: auto;
+    padding: 0.35rem 0.55rem 0.75rem;
+}
+
+:host ::ng-deep .menu-search-results__header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 0.45rem 0.4rem 0.55rem;
+    border-bottom: 1px solid $sidebar-border;
+    margin-bottom: 0.35rem;
+}
+
+:host ::ng-deep .menu-search-results__title {
+    font-size: 0.68rem;
+    font-weight: 700;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    color: $sidebar-text-muted;
+}
+
+:host ::ng-deep .menu-search-results__clear {
+    border: 0;
+    background: transparent;
+    color: $brand-plum;
+    font-size: 0.72rem;
+    font-weight: 600;
+    cursor: pointer;
+    padding: 0.15rem 0.35rem;
+    border-radius: $radius-sm;
+
+    &:hover {
+        background: $sidebar-hover;
+    }
+}
+
+:host ::ng-deep .menu-search-group {
+    margin-bottom: 0.55rem;
+}
+
+:host ::ng-deep .menu-search-group__header {
+    display: block;
+    padding: 0.35rem 0.45rem 0.25rem;
+    font-size: 0.64rem;
+    font-weight: 700;
+    letter-spacing: 0.05em;
+    text-transform: uppercase;
+    color: $sidebar-text-muted;
+}
+
+:host ::ng-deep .menu-search-group__list {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+}
+
+:host ::ng-deep .menu-search-item__button {
+    display: flex;
+    align-items: center;
+    gap: 0.55rem;
+    width: 100%;
+    border: 0;
+    background: transparent;
+    text-align: left;
+    padding: 0.55rem 0.5rem;
+    border-radius: $radius-sm;
+    cursor: pointer;
+    transition: background 0.15s ease;
+
+    &:hover {
+        background: $sidebar-hover;
+    }
+}
+
+:host ::ng-deep .menu-search-item__icon {
+    width: 1.85rem;
+    height: 1.85rem;
+    border-radius: $radius-sm;
+    background: $brand-plum-soft;
+    color: $brand-plum-dark;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+
+    i {
+        font-size: 0.78rem;
+    }
+}
+
+:host ::ng-deep .menu-search-item__body {
+    display: flex;
+    flex-direction: column;
+    gap: 0.1rem;
+    min-width: 0;
+    flex: 1;
+}
+
+:host ::ng-deep .menu-search-item__label {
+    display: block;
+    font-size: 0.82rem;
+    font-weight: 600;
+    color: $text-primary;
+    line-height: 1.25;
+}
+
+:host ::ng-deep .menu-search-item__path {
+    display: block;
+    font-size: 0.68rem;
+    color: $sidebar-text-muted;
+    line-height: 1.25;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+:host ::ng-deep .menu-search-item__arrow {
+    font-size: 0.68rem;
+    color: rgba($brand-plum, 0.45);
+    flex-shrink: 0;
+}
+
+:host ::ng-deep .menu-search-mark {
+    background: rgba($brand-rose, 0.22);
+    color: $brand-plum-dark;
+    border-radius: 3px;
+    padding: 0 0.1rem;
+    font-weight: 700;
+}
+
+:host ::ng-deep .menu-search-empty {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 0.45rem;
+    padding: 1.5rem 0.75rem;
+    text-align: center;
+    color: $sidebar-text-muted;
+
+    i {
+        font-size: 1.35rem;
+        color: rgba($brand-plum, 0.45);
+    }
+
+    p {
+        margin: 0;
+        font-size: 0.8rem;
+        line-height: 1.35;
+    }
+}
+
+:host ::ng-deep .menu-sidebar-footer {
+    margin-top: auto;
+    padding: 0.75rem 0.85rem 1rem;
+    border-top: 1px solid $sidebar-border;
+}
+
+:host ::ng-deep .menu-sidebar-footer__card {
+    background: linear-gradient(145deg, #fff 0%, $brand-plum-soft 120%);
+    border: 1px solid rgba($brand-plum, 0.12);
+    border-radius: $radius-md;
+    padding: 0.55rem 0.6rem 0.65rem;
+    text-align: center;
+    box-shadow: $shadow-soft;
+}
+
+:host ::ng-deep .menu-sidebar-footer__illustration {
+    width: 100%;
+    max-height: 72px;
+    object-fit: contain;
+    margin-bottom: 0.35rem;
+}
+
+:host ::ng-deep .menu-sidebar-footer__text {
+    margin: 0;
+    font-size: 0.66rem;
+    line-height: 1.35;
+    font-weight: 600;
+    color: $brand-plum-dark;
+}
+
+:host ::ng-deep .menu-sidebar-collapse {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.4rem;
+    width: 100%;
+    margin-top: 0.65rem;
+    padding: 0.5rem 0.75rem;
+    border: 1px solid $sidebar-border;
+    border-radius: $radius-sm;
+    background: #fff;
+    color: $sidebar-text;
+    font-size: 0.76rem;
+    font-weight: 600;
+    cursor: pointer;
+    transition: background 0.15s, border-color 0.15s, color 0.15s;
+
+    i {
+        font-size: 0.72rem;
+        color: $brand-plum;
+    }
+
+    &:hover {
+        background: $sidebar-hover;
+        border-color: rgba($brand-plum, 0.2);
+        color: $brand-plum-dark;
+    }
+}
+
+// ─── Marca ANTSV (solo texto) ─────────────────────────────────────────────────
+:host ::ng-deep .menu-brand-header__texto {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    text-align: center;
+    line-height: 1.1;
+
+    strong {
+        font-size: 1.05rem;
+        color: $brand-navy;
+        letter-spacing: 0.04em;
+    }
+
+    small {
+        font-size: 0.66rem;
+        color: $sidebar-text-muted;
+    }
+}
